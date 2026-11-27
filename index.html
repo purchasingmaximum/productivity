@@ -338,7 +338,7 @@ function guide(){
 }
 function settings(){
   const F2=[['g1','Grade 1: nilai project sampai (Rp)'],['g2','Grade 2: nilai project sampai (Rp)'],['wp','Bobot poin untuk yang pitching (%)'],['wb','Bonus poin untuk yang pitching saat menang (%)'],['wc','Bobot poin untuk yang menyiapkan event (%)']];
-  $('v').innerHTML=`<div class="card"><h2>Pengaturan admin</h2><p class="mut" style="margin:0 0 14px">Biasanya cukup diatur sekali di awal. Penjelasan tiap angka ada di menu Panduan.</p><div class="grid">`+
+  $('v').innerHTML=`<div class="card"><h2>Pengaturan admin</h2><p class="mut" style="margin:0 0 14px">Penjelasan tiap angka ada di menu Panduan.</p><div class="grid">`+
   F2.map(([k,l])=>`<div><label>${l}</label><input data-k="${k}" type="number" step="any" value="${D.s[k]}"></div>`).join('')+
   `</div><p><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)"><input type="checkbox" id="rk"${D.s.rank?' checked':''}>Tampilkan peringkat di dashboard (jika mati, urut abjad)</label></p>
   <p class="mut">Grade 1: omset sampai dengan batas 1. Grade 2: di atas batas 1 sampai dengan batas 2. Grade 3: di atas batas 2. Skor = bobot x grade. Mengubah bobot atau batas akan menghitung ulang semua bulan lama.</p></div>

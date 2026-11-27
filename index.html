@@ -78,12 +78,12 @@ a.all{color:var(--ac);font-weight:700;font-size:13px;text-decoration:none}
  table.rt td{border:0;padding:4px 0;text-align:right!important;white-space:normal}
  table.rt td::before{content:attr(data-l);float:left;color:var(--mut);font-size:12px}
 }
-</style></head>
+[hidden]{display:none!important}.chip{background:#fff;border:1px solid var(--bd);border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;color:#4a5573}.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}.cu summary{cursor:pointer;color:var(--ac);font-weight:600;padding:8px 4px}details.card summary{cursor:pointer}.stp{display:flex;gap:12px;align-items:flex-start;margin-top:12px}.stp i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}</style></head>
 <body><div class="app"><aside class="side"><div class="logo"><svg viewBox="0 0 220 64" width="100%" style="max-width:150px" role="img" aria-label="MAXIMUM The Ultimate"><circle cx="32" cy="32" r="31" fill="#fff"/><g fill="#101c36"><rect x="15" y="15" width="9.5" height="9.5"/><rect x="27" y="15" width="9.5" height="9.5"/><rect x="40" y="15" width="9.5" height="9.5"/><rect x="27" y="28" width="9.5" height="9.5"/><rect x="40" y="28" width="9.5" height="9.5"/><rect x="15" y="40" width="9.5" height="9.5"/><rect x="40" y="40" width="9.5" height="9.5"/></g><text x="76" y="37" fill="#fff" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="800" font-size="30" textLength="140" lengthAdjust="spacingAndGlyphs">MAXIMUM</text><text x="76" y="54" fill="#fff" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="400" font-size="10" textLength="140" lengthAdjust="spacing">THE ULTIMATE</text></svg></div><div class="sl">MENU UTAMA</div><nav id="nav" role="tablist" aria-label="Menu"></nav><div class="sf"><b>Produktifitas Tim Budget</b><span>Maximum The Ultimate</span></div></aside>
-<main><header class="hd"><div><div class="bc">WORKSPACE / ANALITIK</div><h1 id="ttl"></h1><p class="mut" id="sub"></p></div><div class="ha"><span class="dt" id="dt"></span><button class="pri" id="ta"></button></div></header><div id="v"></div></main></div>
+<main><header class="hd"><div><h1 id="ttl"></h1><p class="mut" id="sub"></p></div><div class="ha"><span class="dt" id="dt"></span><button class="pri" id="ta"></button></div></header><div id="v"></div></main></div>
 <script>
 const K='prod_v2';
-const def={s:{g1:1e9,g2:3e9,wp:50,wc:100,pk:40,tk:5,th:5,rank:true},st:[],p:[]};
+const def={s:{g1:1e9,g2:3e9,wp:50,wb:50,wc:100,pk:40,tk:5,th:5,rank:true},st:[],p:[]};
 const $=id=>document.getElementById(id);
 const MN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const rp=n=>'Rp '+new Intl.NumberFormat('id-ID').format(n||0);
@@ -94,10 +94,10 @@ const mk=n=>({id:'s'+Math.random().toString(36).slice(2,8),n});
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const fmt=d=>d?d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(2,4):'-';
 const col=v=>v>=80?'var(--ok)':v>=50?'var(--md)':'var(--bad)';
-const bar=v=>`<div class="bar"><i style="width:${Math.min(100,Math.max(0,v))}%;background:${col(v)}"></i></div>`;
+const bar=v=>`<div class="bar"><i style="width:${Math.min(100,Math.max(0,v))}%;background:var(--ac)"></i></div>`;
 const inP=(d,y,a,b)=>d&&+d.slice(0,4)===y&&+d.slice(5,7)>=a&&+d.slice(5,7)<=b;
 
-const IC={pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',grid:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',trend:'<path d="m22 7-8.5 8.5-5-5L2 17M16 7h6v6"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'};
+const IC={pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',grid:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',trend:'<path d="m22 7-8.5 8.5-5-5L2 17M16 7h6v6"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'};
 const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 const es=(t,d)=>`<div class="es"><span class="ei">${ic('inbox',22)}</span><b>${t}</b><p>${d}</p></div>`;
 function migrate(d,o){
@@ -116,6 +116,7 @@ function load(){
 let D=load();
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
 const nm=id=>(D.st.find(x=>x.id===id)||{n:'(dihapus)'}).n;
+const SL={pitching:'Menunggu keputusan',menang:'Menang',kalah:'Kalah'};const lbl=v=>v>=80?'Bagus':v>=50?'Cukup':'Perlu ditingkatkan';
 const grade=o=>o<=D.s.g1?1:o<=D.s.g2?2:3;
 
 function parseRp(s){
@@ -134,29 +135,40 @@ function rows(y,a,b){
     if(x&&inP(p.dp,y,a,b))x.k+=s.wp/100*g;
     if(p.st!=='pitching'&&inP(p.dd,y,a,b)){
       if(x){if(p.st==='menang')x.w++;else x.l++}
-      if(p.st==='menang'&&r[p.cf])r[p.cf].h+=s.wc/100*g;
+      if(p.st==='menang'){if(x)x.h+=s.wb/100*g;if(r[p.cf])r[p.cf].h+=s.wc/100*g}
     }
   });
   return D.st.map(z=>{
-    const x=r[z.id],pk=tk?x.k/tk*100:0,ph=th?x.h/th*100:0,n=x.w+x.l;
-    return{...x,pk,ph,g:s.pk/100*pk+(100-s.pk)/100*ph,wr:n?x.w/n*100:null};
+    const x=r[z.id],n=x.w+x.l;
+    return{...x,g:x.k+x.h,wr:n?x.w/n*100:null};
   });
 }
 
+function bd(y,a,b){
+  const s=D.s,h3=t=>`<div style="font-size:12px;font-weight:700;color:var(--ac);margin:12px 0 2px">${t}</div>`;
+  const row=(p,pt,ex)=>`<div class="li"><div><b>${esc(p.n)}</b><div class="mut">Grade ${grade(p.o)} · ${ex}</div></div><b>+${f1(pt)} poin</b></div>`;
+  return `<div class="card"><h2>Rincian skor tiap orang</h2><p class="mut" style="margin:2px 0 8px">Klik nama untuk melihat poinnya berasal dari event mana saja.</p>`+D.st.map(z=>{
+    const A=D.p.filter(p=>p.pic===z.id&&inP(p.dp,y,a,b)),B=[];
+    D.p.forEach(p=>{if(p.st!=='menang'||!inP(p.dd,y,a,b))return;
+      if(p.pic===z.id)B.push([p,s.wb/100*grade(p.o),'bonus karena pitching-nya menang, '+fmt(p.dd)]);
+      if(p.cf===z.id)B.push([p,s.wc/100*grade(p.o),'menyiapkan event, '+fmt(p.dd)+(p.ds?', selesai '+fmt(p.ds):', masih berjalan')])});
+    const ta=A.reduce((t,p)=>t+s.wp/100*grade(p.o),0),tb=B.reduce((t,x)=>t+x[1],0);
+    return `<details style="border-top:1px solid var(--bd);padding:12px 0"><summary style="cursor:pointer"><b>${esc(z.n)}</b> <span class="mut">· Pitching ${f1(ta)} poin + Hasil menang ${f1(tb)} poin</span></summary>${h3('PITCHING (poin masuk apa pun hasilnya)')}${A.length?A.map(p=>row(p,s.wp/100*grade(p.o),'pitching '+fmt(p.dp)+', '+SL[p.st])).join(''):'<p class="mut">Tidak ada pitching pada periode ini.</p>'}${h3('HASIL MENANG (bonus untuk yang pitching, poin untuk yang menyiapkan event)')}${B.length?B.map(x=>row(x[0],x[1],x[2])).join(''):'<p class="mut">Belum ada hasil menang pada periode ini.</p>'}</details>`}).join('')+'</div>';
+}
 function tbl(a,m){
   if(!a.length)return '<p class="mut">Tambahkan pegawai di tab Pengaturan.</p>';
   const s=D.s,L=a.length,A=k=>a.reduce((t,x)=>t+x[k],0)/L;
-  const W=a.reduce((t,x)=>t+x.w,0),Lo=a.reduce((t,x)=>t+x.l,0);
+  const mx=Math.max(0,...a.map(x=>x.g)),W=a.reduce((t,x)=>t+x.w,0),Lo=a.reduce((t,x)=>t+x.l,0);
   const row=(name,x,cls)=>`<tr class="${cls||''}"><td data-l="Nama">${name}</td>
-    <td class="n" data-l="Kesibukan">${f1(x.k)} <span class="mut">(${pc(x.pk)})</span></td>
-    <td class="n" data-l="Hasil">${f1(x.h)} <span class="mut">(${pc(x.ph)})</span></td>
-    <td class="n" data-l="Winning rate">${x.wr===null?'-':pc(x.wr)+' <span class="mut">('+x.w+'/'+(x.w+x.l)+')</span>'}</td>
-    <td style="min-width:130px" data-l="Gabungan"><b style="color:${col(x.g)}">${pc(x.g)}</b>${bar(x.g)}</td></tr>`;
+    <td class="n" data-l="Kesibukan"><b>${f1(x.k)}</b> <span class="mut">poin</span></td>
+    <td class="n" data-l="Hasil"><b>${f1(x.h)}</b> <span class="mut">poin</span></td>
+    <td class="n" data-l="Winning rate">${x.wr===null?'-':'<b>'+pc(x.wr)+'</b> <span class="mut">'+x.w+' dari '+(x.w+x.l)+'</span>'}</td>
+    <td style="min-width:130px" data-l="Gabungan"><b>${f1(x.g)}</b> <span class="mut">poin</span>${bar(mx?x.g/mx*100:0)}</td></tr>`;
   const sorted=[...a].sort(s.rank?(p,q)=>q.g-p.g:(p,q)=>p.n.localeCompare(q.n));
   const av={k:A('k'),pk:A('pk'),h:A('h'),ph:A('ph'),w:W,l:Lo,wr:(W+Lo)?W/(W+Lo)*100:null,g:A('g')};
-  return `<div class="scroll"><table class="rt"><thead><tr><th>Nama</th><th class="n">Kesibukan (poin)</th><th class="n">Hasil (poin)</th><th class="n">Winning rate</th><th>Gabungan</th></tr></thead><tbody>
+  return `<div class="scroll"><table class="rt"><thead><tr><th>Nama</th><th class="n">Pitching</th><th class="n">Hasil menang</th><th class="n">Persen menang</th><th>Skor total</th></tr></thead><tbody>
   ${sorted.map((x,i)=>row((s.rank?(i+1)+'. ':'')+esc(x.n),x)).join('')}${row('Rata-rata tim',av,'avg')}</tbody></table></div>
-  <p class="mut">Target: ${f1(s.tk*m)} poin kesibukan dan ${f1(s.th*m)} poin hasil per orang. Gabungan = ${s.pk}% kesibukan + ${100-s.pk}% hasil. Kesibukan dihitung dari tanggal pitching, hasil dari tanggal keputusan. Winning rate = menang / (menang + kalah), project yang masih pitching tidak dihitung.</p>`;
+  <p class="mut"><b>Pitching</b>: poin saat ia yang mengajukan event, apa pun hasilnya. <b>Hasil menang</b>: poin saat event menang, untuk yang menyiapkan event, plus bonus untuk yang pitching-nya menang. <b>Skor total</b> = Pitching + Hasil menang. Batang membandingkan dengan skor tertinggi. <a href="#panduan" style="color:var(--ac)">Lihat cara hitungnya</a></p>`;
 }
 
 const PAL=['#4361ee','#f59e0b','#16a368','#7c5cf0','#e5484d','#0891b2'];
@@ -164,8 +176,8 @@ function chart(){
   const cy=new Date().getFullYear(),lim=vy===cy?new Date().getMonth()+1:12;
   const S=D.st.map(x=>({n:x.n,v:[]}));
   for(let m=1;m<=lim;m++)rows(vy,m,m).forEach((x,i)=>S[i].v.push(x.g));
-  const mx=Math.max(100,...S.flatMap(s=>s.v)),X=i=>36+i*(590/11),Y=v=>176-v/mx*160;
-  const grid=[0,50,100].map(v=>`<line x1="36" x2="626" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bd)" ${v===100?'stroke-dasharray="4 4"':''}/><text x="30" y="${Y(v)+4}" text-anchor="end" font-size="10" style="fill:var(--mut)">${v}%</text>`).join('');
+  const mx=Math.max(1,...S.flatMap(s=>s.v)),X=i=>36+i*(590/11),Y=v=>176-v/mx*160;
+  const grid=[0,mx/2,mx].map(v=>`<line x1="36" x2="626" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bd)" ${v===mx?'stroke-dasharray="4 4"':''}/><text x="30" y="${Y(v)+4}" text-anchor="end" font-size="10" style="fill:var(--mut)">${f1(v)}</text>`).join('');
   const xl=MN.map((n,i)=>`<text x="${X(i)}" y="194" text-anchor="middle" font-size="10" style="fill:var(--mut)">${n.slice(0,3)}</text>`).join('');
   const ln=S.map((s,i)=>`<polyline fill="none" stroke="${PAL[i%6]}" stroke-width="2" points="${s.v.map((v,j)=>X(j)+','+Y(v)).join(' ')}"/>${s.v.map((v,j)=>`<circle cx="${X(j)}" cy="${Y(v)}" r="2.5" fill="${PAL[i%6]}"/>`).join('')}`).join('');
   return `<div class="scroll"><svg viewBox="0 0 640 200" style="width:100%;min-width:480px" role="img" aria-label="Tren produktivitas gabungan per bulan">${grid}${xl}${ln}</svg></div>
@@ -174,24 +186,28 @@ function chart(){
 
 let vy=new Date().getFullYear(),va=new Date().getMonth()+1,vb=va;
 function sel(){
-  const yrs=[...new Set([new Date().getFullYear(),vy,...D.p.map(p=>+(p.dp||'').slice(0,4)).filter(Boolean)])].sort();
+  const n=new Date(),cy=n.getFullYear(),cm=n.getMonth()+1,q=Math.max(1,cm-2);
+  const yrs=[...new Set([cy,vy,...D.p.map(p=>+(p.dp||'').slice(0,4)).filter(Boolean)])].sort();
   const mo=c=>MN.map((n,i)=>`<option value="${i+1}"${i+1===c?' selected':''}>${n}</option>`).join('');
-  return `<div class="pk"><select id="va" aria-label="Dari bulan">${mo(va)}</select><span class="mut">s/d</span><select id="vb" aria-label="Sampai bulan">${mo(vb)}</select><select id="vy" aria-label="Tahun">${yrs.map(y=>`<option${y===vy?' selected':''}>${y}</option>`).join('')}</select><button class="sec" id="vj" type="button">Sejak Januari</button><button class="sec" id="vf" type="button">Setahun penuh</button></div>`;
+  const on=(a,b)=>vy===cy&&va===a&&vb===b;
+  const ps=[['m','Bulan ini',on(cm,cm)],['q','3 bulan terakhir',on(q,cm)],['y','Tahun ini',on(1,12)]];
+  const cus=!ps.some(x=>x[2]);
+  return `<div class="pk">${ps.map(x=>`<button type="button" class="chip${x[2]?' on':''}" data-p="${x[0]}">${x[1]}</button>`).join('')}<details class="cu"${cus?' open':''}><summary>Atur sendiri</summary><div class="pk" style="margin-top:8px"><select id="va" aria-label="Dari bulan">${mo(va)}</select><span class="mut">s/d</span><select id="vb" aria-label="Sampai bulan">${mo(vb)}</select><select id="vy" aria-label="Tahun">${yrs.map(y=>`<option${y===vy?' selected':''}>${y}</option>`).join('')}</select></div></details></div>`;
 }
 let PM='g';
 function pieCard(r,per){
-  const tot=r.reduce((t,x)=>t+x[PM],0),C=2*Math.PI*60,lab={g:'Gabungan',k:'Kesibukan',h:'Hasil'};
+  const tot=r.reduce((t,x)=>t+x[PM],0),C=2*Math.PI*60,lab={g:'Skor total',k:'Pitching',h:'Hasil menang'};
   let body;
   if(!tot)body=es('Belum ada kontribusi','Pie chart muncul setelah ada pitching atau event menang pada periode ini.');
   else{
     let acc=0;
     const it=r.map((x,i)=>({x,i,f:x[PM]/tot})).filter(t=>t.f>0),top=[...it].sort((a,b)=>b.f-a.f);
     const sl=it.map(t=>{const c=`<circle cx="80" cy="80" r="60" fill="none" stroke="${PAL[t.i%6]}" stroke-width="32" stroke-dasharray="${t.f*C} ${C}" stroke-dashoffset="${-acc*C}"/>`;acc+=t.f;return c}).join('');
-    const val=t=>PM==='g'?'skor '+pc(t.x.g):f1(t.x[PM])+' poin';
+    const val=t=>f1(t.x[PM])+' poin';
     body=`<div style="display:flex;gap:32px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 160 160" width="200" height="200" role="img" aria-label="Pie chart kontribusi"><g transform="rotate(-90 80 80)">${sl}</g><text x="80" y="78" text-anchor="middle" font-size="20" font-weight="800" fill="#0f1a33">${pc(top[0].f*100)}</text><text x="80" y="94" text-anchor="middle" font-size="9" fill="#7b86a0">${esc(top[0].x.n)}</text></svg>
     <div style="flex:1;min-width:220px">${top.map((t,j)=>`<div class="li"><div style="display:flex;align-items:center;gap:8px"><i style="width:10px;height:10px;border-radius:50%;background:${PAL[t.i%6]}"></i><b>${esc(t.x.n)}</b>${j===0?'<span class="badge">Terbesar</span>':''}</div><div style="text-align:right"><b>${pc(t.f*100)}</b> <span class="mut">(${val(t)})</span></div></div>`).join('')}</div></div>`;
   }
-  return `<div class="card"><div class="sh"><div><h2>Kontribusi per orang</h2><p class="mut">Porsi kontribusi tiap anggota · ${per}</p></div><select id="pm" style="width:auto">${Object.keys(lab).map(k=>`<option value="${k}"${k===PM?' selected':''}>${lab[k]}</option>`).join('')}</select></div>${body}</div>`;
+  return `<div class="card"><div class="sh"><div><h2>Siapa paling banyak berkontribusi</h2><p class="mut">Porsi dari total tim, bukan pencapaian target · ${per}</p></div><select id="pm" style="width:auto">${Object.keys(lab).map(k=>`<option value="${k}"${k===PM?' selected':''}>${lab[k]}</option>`).join('')}</select></div>${body}</div>`;
 }
 function dash(mode){
   const r=rows(vy,va,vb),len=vb-va+1,ps=va-len;
@@ -202,37 +218,34 @@ function dash(mode){
   const dec=D.p.filter(p=>p.st!=='pitching'&&inP(p.dd,vy,va,vb)),win=dec.filter(p=>p.st==='menang');
   const pip=D.p.filter(p=>p.st==='pitching'),miss=D.p.filter(p=>p.st==='menang'&&!p.cf).length;
   const hold=D.p.filter(p=>p.st==='menang'&&!p.ds);
-  const none=!D.p.length,cap=s=>s[0].toUpperCase()+s.slice(1);
+  const none=!D.p.length,first=none?`<div class="card"><h2>Selamat datang</h2><p class="mut" style="margin:4px 0 14px">Mulai dengan mencatat pitching pertama tim Anda. Skor dan grafik akan terisi otomatis.</p><button class="pri" onclick="addP()">Catat pitching pertama</button></div>`:'';
   const hd=(t,s)=>`<div class="sh"><div><h2>${t}</h2><p class="mut">${s}</p></div>${sel()}</div>`;
   const kpi=(l,v,s,i,c)=>`<div class="kpi"><div class="kt"><span>${l}</span><span class="ki ${c}">${ic(i)}</span></div><div class="big">${v}</div><div class="ks">${s}</div></div>`;
   const warn=miss?`<div class="warn">${miss} pitching berstatus menang belum punya PIC confirm, poin hasilnya belum terhitung. Lengkapi di halaman Pitching.</div>`:'';
   let h;
   if(mode==='tim'){
     h=warn+hd('Performa individu','Kontribusi pitching setiap anggota tim · '+per)+(none?`<div class="card">${es('Belum ada performa tercatat','Data individu akan muncul setelah pitching ditambahkan.')}</div>`:
-    `${pieCard(r,per)}<div class="card"><div class="sh"><h2>Leaderboard tim · ${per}</h2><span class="mut">${D.s.rank?'Diurutkan berdasarkan skor gabungan':'Diurutkan abjad'}</span></div>${tbl(r,len)}</div>`);
+    `<div class="card"><div class="sh"><h2>Leaderboard tim · ${per}</h2><span class="mut">${D.s.rank?'Diurutkan berdasarkan skor total':'Diurutkan abjad'}</span></div>${tbl(r,len)}</div>${bd(vy,va,vb)}<div class="card"><h2>Tren skor per bulan ${vy}</h2>${chart()}</div>${pieCard(r,per)}`);
   }else{
     const rk=[...r].sort((a,b)=>b.g-a.g),ac=[...D.p].sort((a,b)=>(b.dd||b.dp||'').localeCompare(a.dd||a.dp||'')).slice(0,5);
     const nob=hold.filter(p=>!p.cf);
-    h=warn+hd('Ikhtisar kinerja',per+' · data terbaru dari aktivitas tim Anda.')+`<div class="kg">
-    ${kpi('Total pitching',masuk,'Pitching tercatat · '+pip.length+' masih berjalan','target','b')}
+    h=warn+first+hd('Ikhtisar kinerja',per+' · data terbaru dari aktivitas tim Anda.')+`<div class="kg">
+    ${kpi('Pitching masuk',masuk,'Pitching tercatat · '+pip.length+' masih berjalan','target','b')}
     ${kpi('Pitching dimenangkan',win.length,rp(win.reduce((t,p)=>t+p.o,0))+' before VAT','trophy','g')}
-    ${kpi('Win rate tim',dec.length?pc(win.length/dec.length*100):'0%','Dari pitching yang sudah diputuskan','trend','p')}
-    ${kpi('Skor tim (gabungan)',`<span style="color:${col(A(r))}">${pc(A(r))}</span>`,d===null?'Belum ada periode pembanding':`<span style="color:${d>=0?'var(--ok)':'var(--bad)'}">${d>=0?'▲ ':'▼ '}${f1(Math.abs(d))} poin vs periode sebelumnya</span>`,'users','b')}
-    ${kpi('Event berjalan',hold.length,'Menang, belum ditandai selesai','cal','o')}</div>
+    ${kpi('Persen menang',dec.length?pc(win.length/dec.length*100):'0%','Dari pitching yang sudah diputuskan','trend','p')}
+    ${kpi('Rata-rata skor tim',f1(A(r)),d===null?'Belum ada periode pembanding':`<span style="color:${d>=0?'var(--ok)':'var(--bad)'}">${d>=0?'▲ ':'▼ '}${f1(Math.abs(d))} poin vs periode sebelumnya</span>`,'users','b')}</div><p class="mut" style="margin:-8px 0 22px">Skor = poin pitching + poin hasil menang. Makin tinggi, makin besar kontribusinya. <a href="#panduan" style="color:var(--ac)">Cara hitungnya</a></p>
     <div class="two"><div class="card"><div class="sh"><div><h2>Performa tim</h2><p class="mut">Skor gabungan dan win rate · ${per}</p></div><a class="all" href="#tim">Lihat semua →</a></div>
-    ${none?es('Belum ada data tim','Tambahkan pitching untuk mulai melihat performa anggota tim.'):rk.map(x=>`<div class="li"><div style="flex:1"><b>${esc(x.n)}</b>${bar(x.g)}</div><div style="text-align:right"><b style="color:${col(x.g)}">${pc(x.g)}</b><div class="mut">${x.wr===null?'belum ada keputusan':'win rate '+pc(x.wr)}</div></div></div>`).join('')}</div>
+    ${none?es('Belum ada data tim','Tambahkan pitching untuk mulai melihat performa anggota tim.'):rk.map(x=>`<div class="li"><div style="flex:1"><b>${esc(x.n)}</b>${bar(rk[0].g?x.g/rk[0].g*100:0)}</div><div style="text-align:right"><b>${f1(x.g)} poin</b><div class="mut">${x.wr===null?'belum ada keputusan':'menang '+pc(x.wr)}</div></div></div>`).join('')}</div>
     <div class="card"><div class="sh"><div><h2>Aktivitas terbaru</h2><p class="mut">Pitching dan event terkini</p></div><a class="all" href="#project">Lihat semua →</a></div>
-    ${none?es('Belum ada aktivitas','Pitching dan event yang Anda catat akan muncul di sini.'):ac.map(p=>`<div class="li"><div><b>${esc(p.n)}</b><div class="mut">${esc(nm(p.pic))} · ${fmt(p.dd||p.dp)}</div></div><span class="badge s-${p.st}">${cap(p.st)}</span></div>`).join('')}</div></div>
+    ${none?es('Belum ada aktivitas','Pitching dan event yang Anda catat akan muncul di sini.'):ac.map(p=>`<div class="li"><div><b>${esc(p.n)}</b><div class="mut">${esc(nm(p.pic))} · ${fmt(p.dd||p.dp)}</div></div><span class="badge s-${p.st}">${SL[p.st]}</span></div>`).join('')}</div></div>
     <div class="card"><div class="sh"><div><h2>Event yang sedang dipegang</h2><p class="mut">PIC confirm yang belum menandai event selesai</p></div><a class="all" href="#event">Kelola event →</a></div>
-    ${hold.length?D.st.map(x=>{const e=hold.filter(p=>p.cf===x.id);return `<div class="li" style="align-items:flex-start"><div><b>${esc(x.n)}</b><div class="mut">${e.length?e.map(p=>esc(p.n)).join(' · '):'Tidak sedang memegang event'}</div></div><span class="badge${e.length?'':' s-pitching'}" style="${e.length?'':'background:#f0f2f8;color:var(--mut)'}">${e.length} event</span></div>`}).join('')+(nob.length?`<div class="li" style="align-items:flex-start"><div><b style="color:var(--wr)">Belum ada PIC confirm</b><div class="mut">${nob.map(p=>esc(p.n)).join(' · ')}</div></div><span class="badge s-kalah">${nob.length} event</span></div>`:''):es('Tidak ada event berjalan','Semua event sudah selesai atau belum ada pitching yang menang.')}</div>
-    <div class="card"><h2>Tren produktivitas gabungan ${vy}</h2>${chart()}</div>`;
+    ${hold.length?D.st.map(x=>{const e=hold.filter(p=>p.cf===x.id);return `<div class="li" style="align-items:flex-start"><div><b>${esc(x.n)}</b><div class="mut">${e.length?e.map(p=>esc(p.n)).join(' · '):'Tidak sedang memegang event'}</div></div><span class="badge${e.length?'':' s-pitching'}" style="${e.length?'':'background:#f0f2f8;color:var(--mut)'}">${e.length} event</span></div>`}).join('')+(nob.length?`<div class="li" style="align-items:flex-start"><div><b style="color:var(--wr)">Belum ada PIC confirm</b><div class="mut">${nob.map(p=>esc(p.n)).join(' · ')}</div></div><span class="badge s-kalah">${nob.length} event</span></div>`:''):es('Tidak ada event berjalan','Semua event sudah selesai atau belum ada pitching yang menang.')}</div>`;
   }
   $('v').innerHTML=h;
   $('va').onchange=e=>{va=+e.target.value;if(vb<va)vb=va;dash(mode)};
   $('vb').onchange=e=>{vb=+e.target.value;if(va>vb)va=vb;dash(mode)};
   $('vy').onchange=e=>{vy=+e.target.value;dash(mode)};
-  $('vf').onclick=()=>{va=1;vb=12;dash(mode)};
-  $('vj').onclick=()=>{va=1;dash(mode)};
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const n=new Date(),m=n.getMonth()+1,k=b.dataset.p;vy=n.getFullYear();va=k==='m'?m:k==='q'?Math.max(1,m-2):1;vb=k==='y'?12:m;dash(mode)});
   if($('pm'))$('pm').onchange=e=>{PM=e.target.value;dash(mode)};
 }
 
@@ -242,18 +255,18 @@ function addP(){NF=true;E=null;if(location.hash==='#project'){projects();window.
 function projects(){
   const p=E&&D.p.find(x=>x.id==E),v=p||{dp:today(),dd:'',n:'',c:'',o:'',pic:'',st:'pitching',cf:'',note:''},sh=!!(p||NF);
   const pers=[...new Set(D.p.map(x=>(x.dp||'').slice(0,7)).filter(Boolean))].sort().reverse();
-  const so=(c)=>['pitching','menang','kalah'].map(x=>`<option value="${x}"${x===c?' selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('');
+  const so=(c)=>['pitching','menang','kalah'].map(x=>`<option value="${x}"${x===c?' selected':''}>${SL[x]}</option>`).join('');
   $('v').innerHTML=(sh?`<div class="card"><h2 style="margin-bottom:14px">${p?'Edit pitching':'Tambah pitching'}</h2><div class="grid">
   <div><label for="fdp">Tanggal pitching</label><input id="fdp" type="date" value="${v.dp}"></div>
-  <div><label for="fcl">Klien</label><input id="fcl" value="${esc(v.c)}"></div>
-  <div><label for="fn">Nama project</label><input id="fn" value="${esc(v.n)}"></div>
-  <div><label for="fo">Omset before VAT (ketik 1,5M atau 750jt)</label><input id="fo" value="${v.o||''}"><div class="mut" id="fg"></div></div>
-  <div><label for="fp">PIC pitching</label><select id="fp">${opt(v.pic,'Pilih')}</select></div>
+  
+  <div><label for="fn">Nama event</label><input id="fn" value="${esc(v.n)}"></div>
+  <div><label for="fo">Nilai project sebelum PPN (boleh ketik 1,5M atau 750jt)</label><input id="fo" value="${v.o||''}"><div class="mut" id="fg"></div></div>
+  <div><label for="fp">Yang pitching (PIC pitching)</label><select id="fp">${opt(v.pic,'Pilih')}</select></div>
   <div><label for="fs">Status</label><select id="fs">${so(v.st)}</select></div>
-  <div><label for="fd">Tanggal keputusan</label><input id="fd" type="date" value="${v.dd}"></div>
-  <div><label for="fc">PIC confirm (wajib jika menang)</label><select id="fc">${opt(v.cf,'-')}</select></div>
+  <div id="wd"><label for="fd">Tanggal keputusan</label><input id="fd" type="date" value="${v.dd}"></div>
+  <div id="wf"><label for="fc">Yang menyiapkan event (PIC confirm), wajib jika menang</label><select id="fc">${opt(v.cf,'-')}</select></div>
   <div style="grid-column:1/-1"><label for="fnote">Catatan / alasan kalah</label><input id="fnote" value="${esc(v.note)}"></div></div>
-  <div style="margin-top:16px;display:flex;gap:8px"><button class="pri" id="fa">${p?'Simpan perubahan':'Tambah'}</button><button class="sec" id="fx">Batal</button></div></div>`:'')+
+  <div id="fe" style="margin-top:14px"></div><div style="margin-top:16px;display:flex;gap:8px"><button class="pri" id="fa">${p?'Simpan perubahan':'Tambah'}</button><button class="sec" id="fx">Batal</button></div></div>`:'')+
   `<div class="sh"><div><h2>Daftar pitching</h2><p class="mut">Catat setiap kesempatan dan hasilnya.</p></div><button class="soft" id="ab">${ic('plus',16)} Tambah Pitching</button></div>
   <div class="fil"><label class="sb">${ic('search',16)}<input id="q" value="${esc(F.q)}" placeholder="Cari proyek atau pegawai..."></label>
   <select id="fq"><option value="">Semua periode</option>${pers.map(x=>`<option value="${x}"${x===F.per?' selected':''}>${MN[+x.slice(5)-1]} ${x.slice(0,4)}</option>`).join('')}</select>
@@ -262,22 +275,22 @@ function projects(){
   <div class="card tc scroll" id="pl"></div>`;
   if(sh){
   const pv=()=>{const o=parseRp($('fo').value);$('fg').textContent=o?rp(o)+' · Grade '+grade(o):'Format omset belum dikenali'};
-  const sync=()=>{const s=$('fs').value;$('fd').disabled=s==='pitching';$('fc').disabled=s!=='menang';
+  const sync=()=>{const s=$('fs').value;$('wd').hidden=s==='pitching';$('wf').hidden=s!=='menang';
     if(s==='pitching')$('fd').value='';else if(!$('fd').value)$('fd').value=today();if(s!=='menang')$('fc').value=''};
   $('fo').oninput=pv;$('fs').onchange=sync;pv();
-  $('fd').disabled=v.st==='pitching';$('fc').disabled=v.st!=='menang';
+  $('wd').hidden=v.st==='pitching';$('wf').hidden=v.st!=='menang';
   $('fx').onclick=()=>{E=null;NF=false;projects()};
   $('fa').onclick=()=>{
     const n=$('fn').value.trim(),o=parseRp($('fo').value),s=$('fs').value,dp=$('fdp').value,dd=$('fd').value,e=[];
-    if(!n)e.push('Nama project wajib diisi.');
+    if(!n)e.push('Nama event wajib diisi.');
     if(!o)e.push('Omset belum valid.');
     if(!$('fp').value)e.push('PIC pitching wajib dipilih.');
     if(!dp)e.push('Tanggal pitching wajib diisi.');
     if(s!=='pitching'&&!dd)e.push('Tanggal keputusan wajib diisi.');
     if(s!=='pitching'&&dd&&dp&&dd<dp)e.push('Tanggal keputusan tidak boleh sebelum tanggal pitching.');
     if(s==='menang'&&!$('fc').value)e.push('Project menang wajib punya PIC confirm.');
-    if(e.length){alert(e.join('\n'));return}
-    const r={id:E||Date.now(),n,c:$('fcl').value.trim(),o,pic:$('fp').value,st:s,dp,dd:s==='pitching'?'':dd,cf:s==='menang'?$('fc').value:'',note:$('fnote').value.trim(),ds:s==='menang'&&p?(p.ds||''):''};
+    if(e.length){$('fe').innerHTML='<div class="warn">'+e.map(esc).join('<br>')+'</div>';return}
+    const r={id:E||Date.now(),n,c:p?p.c:'',o,pic:$('fp').value,st:s,dp,dd:s==='pitching'?'':dd,cf:s==='menang'?$('fc').value:'',note:$('fnote').value.trim(),ds:s==='menang'&&p?(p.ds||''):''};
     if(E)D.p[D.p.findIndex(x=>x.id==E)]=r;else D.p.push(r);
     E=null;NF=false;save();projects();
   };}
@@ -293,14 +306,12 @@ function list(){
   const q=F.q.toLowerCase();
   const ps=D.p.filter(p=>(!F.st||p.st===F.st)&&(!F.pic||p.pic===F.pic)&&(!F.per||(p.dp||'').slice(0,7)===F.per)&&(!q||(p.n+' '+p.c+' '+p.note).toLowerCase().includes(q))).sort((a,b)=>(b.dp||'').localeCompare(a.dp||'')||b.id-a.id);
   if(!ps.length){$('pl').innerHTML=D.p.length?es('Tidak ada pitching yang cocok','Ubah kata kunci atau filter pencarian.'):es('Belum ada pitching','Klik tombol tambah untuk membuat entri pertama.');return}
-  $('pl').innerHTML=`<table class="rt"><thead><tr><th>Pitching</th><th>Project</th><th class="n">Omset</th><th>Grade</th><th>PIC pitching</th><th>Status</th><th>Keputusan</th><th>PIC confirm</th><th></th></tr></thead><tbody>`+
-  ps.map(p=>`<tr><td data-l="Pitching">${fmt(p.dp)}</td>
-  <td data-l="Project"><b>${esc(p.n)}</b><div class="mut">${esc(p.c)}${p.note?(p.c?' · ':'')+esc(p.note):''}</div></td>
-  <td class="n" data-l="Omset">${rp(p.o)}</td><td data-l="Grade"><span class="badge">${grade(p.o)}</span></td>
-  <td data-l="PIC pitching">${esc(nm(p.pic))}</td>
-  <td data-l="Status"><span class="badge s-${p.st}">${p.st[0].toUpperCase()+p.st.slice(1)}</span></td>
-  <td data-l="Keputusan">${fmt(p.dd)}</td>
-  <td data-l="PIC confirm">${p.st==='menang'?(p.cf?esc(nm(p.cf)):'<span style="color:var(--wr)">⚠ belum ada</span>'):'-'}</td>
+  $('pl').innerHTML=`<table class="rt"><thead><tr><th>Event</th><th class="n">Nilai</th><th>Yang pitching</th><th>Status</th><th>Yang menyiapkan event</th><th></th></tr></thead><tbody>`+
+  ps.map(p=>`<tr><td data-l="Event"><b>${esc(p.n)}</b><div class="mut">pitching ${fmt(p.dp)}${p.note?' · '+esc(p.note):''}</div></td>
+  <td class="n" data-l="Nilai">${rp(p.o)}<div class="mut">Grade ${grade(p.o)}</div></td>
+  <td data-l="Yang pitching">${esc(nm(p.pic))}</td>
+  <td data-l="Status"><span class="badge s-${p.st}">${SL[p.st]}</span>${p.dd?`<div class="mut">${fmt(p.dd)}</div>`:''}</td>
+  <td data-l="Yang menyiapkan event">${p.st==='menang'?(p.cf?esc(nm(p.cf)):'<span style="color:var(--wr)">⚠ belum dipilih</span>'):'-'}</td>
   <td><button class="lk" data-e="${p.id}">Edit</button><button class="del" data-d="${p.id}">Hapus</button></td></tr>`).join('')+'</tbody></table>';
   $('pl').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{E=D.p.find(x=>x.id==b.dataset.e).id;projects();window.scrollTo(0,0)});
   $('pl').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
@@ -312,22 +323,22 @@ function list(){
 let GH=false;
 function guide(){
   const c=D.s,it=(t,x)=>`<div class="li" style="display:block"><b>${t}</b><div style="font-size:13px;color:#4a5573;margin-top:2px">${x}</div></div>`;
-  return `<div class="card"><h2 style="margin-bottom:6px">Cara kerja aplikasi</h2>
+  return `<div class="card"><h2>Mulai dari sini</h2><div class="stp"><i>1</i><div><b>Catat pitching</b><div class="mut">Buka menu Pitching, klik Tambah Pitching, isi nama project, nilai, dan siapa yang pitching.</div></div></div><div class="stp"><i>2</i><div><b>Perbarui hasilnya</b><div class="mut">Saat ada keputusan, klik Edit lalu ubah status jadi Menang atau Kalah. Jika menang, pilih siapa yang menyiapkan event.</div></div></div><div class="stp"><i>3</i><div><b>Lihat skor</b><div class="mut">Menu Ringkasan menunjukkan skor tim, Performa Tim menunjukkan skor tiap orang. Hijau berarti bagus.</div></div></div></div><details class="card"><summary><b>Rumus dan penjelasan lengkap</b></summary>
   ${it('1. Alur kerja',`Catat pitching di halaman <b>Pitching</b> (status Pitching). Saat ada keputusan, ubah status jadi <b>Menang</b> atau <b>Kalah</b>. Jika menang, pilih <b>PIC confirm</b>, yaitu orang yang menyiapkan sampai event jadi. Event yang menang otomatis muncul di halaman <b>Event</b>.`)}
   ${it('2. Grade',`Otomatis dari omset before VAT, tidak diinput manual. Grade 1: sampai ${rp(c.g1)}. Grade 2: di atas ${rp(c.g1)} sampai ${rp(c.g2)}. Grade 3: di atas ${rp(c.g2)}. Batasnya bisa diubah di bawah.`)}
-  ${it('3. Poin kesibukan',`Untuk <b>PIC pitching</b>, dihitung pada tanggal pitching, apa pun hasilnya. Rumus: bobot pitching (${c.wp}%) × grade. Contoh: project grade 2 = ${f1(c.wp/100*2)} poin.`)}
-  ${it('4. Poin hasil',`Untuk <b>PIC confirm</b> pada project yang menang, dihitung pada tanggal keputusan. Rumus: bobot confirm (${c.wc}%) × grade. Contoh: menang di project grade 2 = ${f1(c.wc/100*2)} poin.`)}
-  ${it('5. Persentase di dalam kurung',`Persentase menunjukkan <b>seberapa dekat poin seseorang dengan target</b>. Rumusnya: poin ÷ target × 100. Target saat ini ${f1(c.tk)} poin kesibukan dan ${f1(c.th)} poin hasil per orang <b>per bulan</b>. Kalau rentangnya 3 bulan, targetnya dikali 3 (${f1(c.tk*3)} poin).<br><b>Contoh (rentang 1 bulan, bobot pitching 50%, bobot confirm 100%):</b> Riani pitching 3 project dengan grade 1, 2, dan 2. Poin kesibukan = 0,5 + 1 + 1 = 2,5. Dibagi target 5 = <b>50%</b>. Riani juga confirm 1 event menang grade 3, jadi poin hasil = 1 × 3 = 3. Dibagi target 5 = <b>60%</b>.`)}
-  ${it('6. Skor gabungan',`${c.pk}% persentase kesibukan + ${100-c.pk}% persentase hasil. Lanjut contoh Riani: 40% × 50% + 60% × 60% = 20 + 36 = <b>56%</b>. Warna angka: hijau mulai 80%, kuning 50–79%, merah di bawah 50%. Skor boleh lebih dari 100% jika melewati target.`)}
+  ${it('3. Poin pitching',`Untuk <b>yang pitching</b>, dihitung pada tanggal pitching, apa pun hasilnya. Rumus: bobot pitching (${c.wp}%) × grade. Contoh: grade 2 = ${f1(c.wp/100*2)} poin.`)}
+  ${it('4. Poin hasil menang',`Dihitung pada tanggal keputusan, hanya jika project <b>menang</b>. Ada dua penerima: <b>yang menyiapkan event</b> mendapat bobot confirm (${c.wc}%) × grade, dan <b>yang pitching</b> mendapat bonus menang (${c.wb}%) × grade. Contoh grade 2: ${f1(c.wc/100*2)} poin untuk yang menyiapkan event dan ${f1(c.wb/100*2)} poin untuk yang pitching. Jika orangnya sama, poinnya dijumlah.`)}
+  ${it('5. Skor total',`Skor total = poin pitching + poin hasil menang. Tidak ada target, jadi tidak ada persentase: yang dibandingkan adalah poin antar orang. Batang di sebelah angka membandingkan dengan orang yang skornya tertinggi.<br><b>Contoh:</b> Riani pitching 3 event dengan grade 1, 2, 2 (bobot ${c.wp}%), jadi poin pitching = ${f1(c.wp/100*5)}. Ia juga menyiapkan 1 event menang grade 3, jadi poin hasil menang = ${f1(c.wc/100*3)}. Skor total Riani = <b>${f1(c.wp/100*5+c.wc/100*3)} poin</b>.`)}
+  ${it('6. Mengatur pitching vs hasil',`Kalau tim merasa pitching terlalu menguntungkan, kecilkan <b>bobot pitching</b> di Pengaturan, supaya pitching sebanyak apa pun tidak mengalahkan event yang benar-benar menang.`)}
   ${it('7. Win rate',`Menang ÷ (menang + kalah) pada pitching yang keputusannya jatuh di rentang yang dipilih. Pitching yang masih berjalan tidak dihitung. Contoh: 3 menang, 1 kalah = 75%.`)}
-  ${it('8. Kontribusi (pie chart)',`Pie chart <b>tidak dibandingkan dengan target</b>, tetapi membagi satu "kue" antar anggota. Rumusnya: nilai orang ÷ jumlah nilai semua orang × 100. Nilai yang dipakai mengikuti pilihan di pojok kartu: skor Gabungan, poin Kesibukan, atau poin Hasil.<br><b>Contoh (dasar Gabungan):</b> skor Riani 60%, Silvi 30%, Jube 30%. Totalnya 120. Porsi Riani = 60 ÷ 120 = <b>50%</b>, Silvi 30 ÷ 120 = <b>25%</b>, Jube 25%. Jadi Riani terlihat dominan. Angka 50% di pie bukan berarti Riani mencapai 50% target, hanya berarti separuh dari total kontribusi tim berasal dari dia. Orang dengan nilai 0 tidak muncul di pie.`)}
+  ${it('8. Kontribusi (pie chart)',`Pie chart membagi satu "kue" antar anggota: poin orang ÷ jumlah poin semua orang × 100. Pilihan di pojok kartu: Skor total, Pitching, atau Hasil menang.<br><b>Contoh:</b> skor Riani 6, Silvi 3, Jube 3, total 12. Porsi Riani = 6 ÷ 12 = <b>50%</b>, Silvi dan Jube masing-masing 25%. Orang dengan nilai 0 tidak muncul.`)}
   ${it('9. Rentang periode',`Pilih <b>Dari bulan</b> s/d <b>Sampai bulan</b> dan tahun. Tombol <b>Sejak Januari</b> mengatur awal ke Januari, <b>Setahun penuh</b> mengatur Januari–Desember. Skor tim dibandingkan dengan periode sebelumnya yang panjangnya sama.`)}
   ${it('10. Event berjalan dan selesai',`Menang atau confirm belum berarti selesai. Event dihitung <b>Berjalan</b> sampai PIC confirm mengisi <b>tanggal selesai</b> (halaman Event → Edit). Kartu "Event yang sedang dipegang" di Ringkasan menunjukkan siapa memegang event apa. Saat ini tanggal selesai belum memengaruhi poin.`)}
-  ${it('11. Tips input',`Omset boleh diketik singkat: 1,5M, 750jt, atau 500rb. Project menang wajib punya PIC confirm, dan tanggal keputusan tidak boleh sebelum tanggal pitching. Pegawai yang sudah punya project tidak bisa dihapus, tapi namanya boleh diganti.`)}</div>`;
+  ${it('11. Tips input',`Omset boleh diketik singkat: 1,5M, 750jt, atau 500rb. Project menang wajib punya PIC confirm, dan tanggal keputusan tidak boleh sebelum tanggal pitching. Pegawai yang sudah punya project tidak bisa dihapus, tapi namanya boleh diganti.`)}</details>`;
 }
 function settings(){
-  const F2=[['g1','Batas atas grade 1 (Rp)'],['g2','Batas atas grade 2 (Rp)'],['wp','Bobot pitching (%)'],['wc','Bobot confirm (%)'],['pk','Porsi kesibukan (%), sisanya hasil'],['tk','Target kesibukan per bulan (poin)'],['th','Target hasil per bulan (poin)']];
-  $('v').innerHTML=`<div class="sh"><div><h2>Petunjuk penggunaan</h2><p class="mut">Penjelasan rumus dan istilah supaya mudah dipahami.</p></div><button class="soft" id="gb">${GH?'Sembunyikan petunjuk':'Lihat petunjuk'}</button></div>${GH?guide():''}<div class="card"><h2>Pengaturan admin</h2><div class="grid">`+
+  const F2=[['g1','Grade 1: nilai project sampai (Rp)'],['g2','Grade 2: nilai project sampai (Rp)'],['wp','Bobot poin untuk yang pitching (%)'],['wb','Bonus poin untuk yang pitching saat menang (%)'],['wc','Bobot poin untuk yang menyiapkan event (%)']];
+  $('v').innerHTML=`<div class="card"><h2>Pengaturan admin</h2><p class="mut" style="margin:0 0 14px">Biasanya cukup diatur sekali di awal. Penjelasan tiap angka ada di menu Panduan.</p><div class="grid">`+
   F2.map(([k,l])=>`<div><label>${l}</label><input data-k="${k}" type="number" step="any" value="${D.s[k]}"></div>`).join('')+
   `</div><p><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)"><input type="checkbox" id="rk"${D.s.rank?' checked':''}>Tampilkan peringkat di dashboard (jika mati, urut abjad)</label></p>
   <p class="mut">Grade 1: omset sampai dengan batas 1. Grade 2: di atas batas 1 sampai dengan batas 2. Grade 3: di atas batas 2. Skor = bobot x grade. Mengubah bobot atau batas akan menghitung ulang semua bulan lama.</p></div>
@@ -342,21 +353,20 @@ function settings(){
   document.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{
     if(!confirm('Hapus pegawai ini?'))return;D.st=D.st.filter(x=>x.id!==b.dataset.sd);save();settings()});
   $('sb').onclick=()=>{const n=$('sa').value.trim();if(!n)return;D.st.push(mk(n));save();settings()};
-  $('gb').onclick=()=>{GH=!GH;settings()};
 }
 
 function events(){
   const p=EV&&D.p.find(x=>x.id==EV);
-  $('v').innerHTML=(p?`<div class="card"><h2>Edit event</h2><p class="mut" style="margin:0 0 14px">${esc(p.n)}${p.c?' · '+esc(p.c):''}</p><div class="grid">
+  $('v').innerHTML=(p?`<div class="card"><h2>Edit event</h2><p class="mut" style="margin:0 0 14px">${esc(p.n)}</p><div class="grid">
   <div><label for="ec">PIC confirm</label><select id="ec">${opt(p.cf,'-')}</select></div>
   <div><label for="eds">Tanggal selesai (kosongkan jika belum selesai)</label><input id="eds" type="date" value="${p.ds||''}"></div></div>
   <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="esv">Simpan</button><button class="sec" id="etd" type="button">Tandai selesai hari ini</button><button class="sec" id="ex">Batal</button></div></div>`:'')+
-  `<div class="sh"><div><h2>Kelola event</h2><p class="mut">Event muncul dari pitching berstatus Menang. PIC confirm menandai selesai lewat Edit.</p></div><button class="soft" id="ae">${ic('plus',16)} Tambah Event</button></div>
+  `<div class="sh"><div><h2>Kelola event</h2><p class="mut">Event muncul dari pitching berstatus Menang. PIC confirm menandai selesai lewat Edit.</p></div><button class="soft" id="ae">${ic('plus',16)} Tambah lewat Pitching</button></div>
   <div class="fil"><label class="sb">${ic('search',16)}<input id="eq" placeholder="Cari event atau penanggung jawab..." value="${esc(EF.q)}"></label><select id="ep">${opt(EF.pic,'Semua penanggung jawab')}</select>
   <select id="est"><option value="">Semua status</option><option value="jalan"${EF.st==='jalan'?' selected':''}>Berjalan</option><option value="selesai"${EF.st==='selesai'?' selected':''}>Selesai</option></select></div><div class="card tc scroll" id="el"></div>`;
   const L=()=>{
     const q=EF.q.toLowerCase(),ev=D.p.filter(x=>x.st==='menang'&&(!EF.pic||x.cf===EF.pic)&&(!EF.st||(EF.st==='selesai')===!!x.ds)&&(!q||(x.n+' '+x.c+' '+(x.cf?nm(x.cf):'')).toLowerCase().includes(q))).sort((a,b)=>(!!a.ds-!!b.ds)||(b.dd||'').localeCompare(a.dd||''));
-    $('el').innerHTML=ev.length?`<table class="rt"><thead><tr><th>Nama event</th><th>Penanggung jawab</th><th>Keputusan</th><th>Status</th><th></th></tr></thead><tbody>${ev.map(x=>`<tr><td data-l="Nama event"><b>${esc(x.n)}</b><div class="mut">${esc(x.c)}</div></td><td data-l="Penanggung jawab">${x.cf?esc(nm(x.cf)):'<span style="color:var(--wr)">⚠ belum ada</span>'}</td><td data-l="Keputusan">${fmt(x.dd)}</td><td data-l="Status">${x.ds?`<span class="badge s-menang">Selesai · ${fmt(x.ds)}</span>`:'<span class="badge s-jalan">Berjalan</span>'}</td><td><button class="lk" data-e="${x.id}">Edit</button></td></tr>`).join('')}</tbody></table>`:es('Belum ada event','Klik tombol tambah untuk membuat entri pertama.');
+    $('el').innerHTML=ev.length?`<table class="rt"><thead><tr><th>Nama event</th><th>Penanggung jawab</th><th>Keputusan</th><th>Status</th><th></th></tr></thead><tbody>${ev.map(x=>`<tr><td data-l="Nama event"><b>${esc(x.n)}</b></td><td data-l="Penanggung jawab">${x.cf?esc(nm(x.cf)):'<span style="color:var(--wr)">⚠ belum ada</span>'}</td><td data-l="Keputusan">${fmt(x.dd)}</td><td data-l="Status">${x.ds?`<span class="badge s-menang">Selesai · ${fmt(x.ds)}</span>`:'<span class="badge s-jalan">Berjalan</span>'}</td><td><button class="lk" data-e="${x.id}">Edit</button></td></tr>`).join('')}</tbody></table>`:es('Belum ada event','Klik tombol tambah untuk membuat entri pertama.');
     $('el').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{EV=D.p.find(x=>x.id==b.dataset.e).id;events();window.scrollTo(0,0)});
   };
   if(p){
@@ -370,10 +380,10 @@ function events(){
   }
   $('ae').onclick=addP;$('eq').oninput=e=>{EF.q=e.target.value;L()};$('ep').onchange=e=>{EF.pic=e.target.value;L()};$('est').onchange=e=>{EF.st=e.target.value;L()};L();
 }
-const T={dashboard:()=>dash(),project:projects,tim:()=>dash('tim'),event:events,pengaturan:settings};
-const TL={dashboard:'Ringkasan',project:'Pitching',tim:'Performa Tim',event:'Event',pengaturan:'Pengaturan'};
-const TI={dashboard:'grid',project:'target',tim:'users',event:'cal',pengaturan:'gear'};
-const TT={dashboard:['Ringkasan produktivitas','Lihat performa tim dan perkembangan aktivitas dalam satu tempat.'],project:['Pipeline pitching','Pantau kesempatan dan hasil setiap pitching tim.'],tim:['Performa tim','Kenali kontribusi dan win rate setiap anggota.'],event:['Manajemen event','Semua rencana dan kegiatan tim dalam satu tempat.'],pengaturan:['Pengaturan','Atur grade, bobot, target, dan daftar pegawai.']};
+const T={dashboard:()=>dash(),project:projects,tim:()=>dash('tim'),event:events,panduan:()=>{$('v').innerHTML=guide()},pengaturan:settings};
+const TL={dashboard:'Ringkasan',project:'Pitching',tim:'Performa Tim',event:'Event',panduan:'Panduan',pengaturan:'Pengaturan'};
+const TI={dashboard:'grid',project:'target',tim:'users',event:'cal',panduan:'help',pengaturan:'gear'};
+const TT={dashboard:['Ringkasan produktivitas','Gambaran cepat: bagaimana kinerja tim dibanding target.'],project:['Pipeline pitching','Pantau kesempatan dan hasil setiap pitching tim.'],tim:['Performa tim','Skor, persen menang, dan tren setiap anggota.'],event:['Manajemen event','Semua rencana dan kegiatan tim dalam satu tempat.'],panduan:['Panduan','Cara memakai aplikasi dan membaca skor.'],pengaturan:['Pengaturan','Atur grade, bobot, target, dan daftar pegawai.']};
 function go(){
   const h=location.hash.slice(1),t=T[h]?h:'dashboard',n=new Date();
   $('nav').innerHTML=Object.keys(T).map(k=>`<button role="tab" aria-selected="${k===t}" class="${k===t?'on':''}" data-t="${k}">${ic(TI[k])}<span>${TL[k]}</span></button>`).join('');

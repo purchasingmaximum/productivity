@@ -78,8 +78,15 @@ a.all{color:var(--ac);font-weight:700;font-size:13px;text-decoration:none}
  table.rt td{border:0;padding:4px 0;text-align:right!important;white-space:normal}
  table.rt td::before{content:attr(data-l);float:left;color:var(--mut);font-size:12px}
 }
-[hidden]{display:none!important}.chip{background:#fff;border:1px solid var(--bd);border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;color:#4a5573}.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}.cu summary{cursor:pointer;color:var(--ac);font-weight:600;padding:8px 4px}details.card summary{cursor:pointer}.stp{display:flex;gap:12px;align-items:flex-start;margin-top:12px}.stp i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}</style></head>
-<body><div class="app"><aside class="side"><div class="logo"><svg viewBox="0 0 220 64" width="100%" style="max-width:150px" role="img" aria-label="MAXIMUM The Ultimate"><circle cx="32" cy="32" r="31" fill="#fff"/><g fill="#101c36"><rect x="15" y="15" width="9.5" height="9.5"/><rect x="27" y="15" width="9.5" height="9.5"/><rect x="40" y="15" width="9.5" height="9.5"/><rect x="27" y="28" width="9.5" height="9.5"/><rect x="40" y="28" width="9.5" height="9.5"/><rect x="15" y="40" width="9.5" height="9.5"/><rect x="40" y="40" width="9.5" height="9.5"/></g><text x="76" y="37" fill="#fff" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="800" font-size="30" textLength="140" lengthAdjust="spacingAndGlyphs">MAXIMUM</text><text x="76" y="54" fill="#fff" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="400" font-size="10" textLength="140" lengthAdjust="spacing">THE ULTIMATE</text></svg></div><div class="sl">MENU UTAMA</div><nav id="nav" role="tablist" aria-label="Menu"></nav><div class="sf"><b>Produktivitas Tim Budget</b><span>Maximum The Ultimate</span></div></aside>
+[hidden]{display:none!important}.chip{background:#fff;border:1px solid var(--bd);border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;color:#4a5573}.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}.cu summary{cursor:pointer;color:var(--ac);font-weight:600;padding:8px 4px}details.card summary{cursor:pointer}.stp{display:flex;gap:12px;align-items:flex-start;margin-top:12px}.stp i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
+#login{position:fixed;inset:0;background:var(--bg);z-index:99;display:grid;place-items:center;padding:16px}
+#cs{color:#9fb0d3;margin-top:4px}
+.sf button.sec{padding:8px 12px;font-size:12px}
+@media(max-width:860px){.sf{display:flex!important;border:0;padding:8px 0 0;flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap}}
+</style></head>
+<body>
+<div id="login"><form id="lf" class="card" style="width:100%;max-width:380px;margin:0"><h2 style="margin-bottom:14px">Silakan Masuk</h2><label for="lm">Email</label><input id="lm" type="email" required autocomplete="username"><label for="lp" style="margin-top:12px">Password</label><input id="lp" type="password" required autocomplete="current-password"><div id="le" style="color:var(--wr);margin-top:10px"></div><button class="pri" style="margin-top:14px;width:100%;justify-content:center">Masuk</button></form></div>
+<div class="app"><aside class="side"><div class="logo"><svg viewBox="0 0 220 64" width="100%" style="max-width:150px" role="img" aria-label="MAXIMUM The Ultimate"><circle cx="32" cy="32" r="31" fill="#fff"/><g fill="#101c36"><rect x="15" y="15" width="9.5" height="9.5"/><rect x="27" y="15" width="9.5" height="9.5"/><rect x="40" y="15" width="9.5" height="9.5"/><rect x="27" y="28" width="9.5" height="9.5"/><rect x="40" y="28" width="9.5" height="9.5"/><rect x="15" y="40" width="9.5" height="9.5"/><rect x="40" y="40" width="9.5" height="9.5"/></g><text x="76" y="37" fill="#fff" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="800" font-size="30" textLength="140" lengthAdjust="spacingAndGlyphs">MAXIMUM</text><text x="76" y="54" fill="#fff" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="400" font-size="10" textLength="140" lengthAdjust="spacing">THE ULTIMATE</text></svg></div><div class="sl">MENU UTAMA</div><nav id="nav" role="tablist" aria-label="Menu"></nav><div class="sf"><b>Produktivitas Tim Budget</b><span>Maximum The Ultimate</span></div></aside>
 <main><header class="hd"><div><h1 id="ttl"></h1><p class="mut" id="sub"></p></div><div class="ha"><span class="dt" id="dt"></span><button class="pri" id="ta"></button></div></header><div id="v"></div></main></div>
 <script>
 const K='prod_v2';
@@ -114,7 +121,7 @@ function load(){
   d.s=Object.assign({},def.s,d.s||{});d.p=d.p||[];return d;
 }
 let D=load();
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(window.cloudPush)window.cloudPush(D)};
 const nm=id=>(D.st.find(x=>x.id===id)||{n:'(dihapus)'}).n;
 const SL={pitching:'Menunggu keputusan',menang:'Menang',kalah:'Kalah'};const lbl=v=>v>=80?'Bagus':v>=50?'Cukup':'Perlu ditingkatkan';
 const grade=o=>o<=D.s.g1?1:o<=D.s.g2?2:3;
@@ -393,6 +400,78 @@ function go(){
   $('ta').innerHTML=ic('plus',16)+' Tambah Pitching';$('ta').onclick=addP;
   T[t]();
 }
+window.getData=()=>D;
+window.setData=x=>{D={s:Object.assign({},def.s,x.s||{}),st:x.st&&x.st.length?x.st:D.st,p:x.p||[]};try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(!E&&!NF&&!EV)go()};
 addEventListener('hashchange',go);go();
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{initializeFirestore,persistentLocalCache,doc,onSnapshot,setDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* ====== ISI DENGAN CONFIG DARI FIREBASE CONSOLE ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyA_cXKlllYOYYn6afGlvleT9NAU66m87Jg",
+  authDomain: "maximum-produktivitas.firebaseapp.com",
+  projectId: "maximum-produktivitas",
+  storageBucket: "maximum-produktivitas.firebasestorage.app",
+  messagingSenderId: "331713099730",
+  appId: "1:331713099730:web:40776f784063dcc2573a0b"};
+/* ===================================================== */
+
+const $=id=>document.getElementById(id);
+const sf=document.querySelector('.sf');
+const stat=document.createElement('span');stat.id='cs';sf.appendChild(stat);
+const setStat=t=>stat.textContent=t;
+
+if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('ISI')){
+  $('login').hidden=true;setStat('Mode lokal (Firebase belum diisi)');
+}else{
+  const app=initializeApp(firebaseConfig),auth=getAuth(app);
+  const db=initializeFirestore(app,{localCache:persistentLocalCache()});
+  const ref=doc(db,'teams','maximum');
+  const cid=Math.random().toString(36).slice(2);
+  let user=null,unsub=null,timer=null;
+
+  const out=document.createElement('button');
+  out.className='sec';out.textContent='Keluar';out.onclick=()=>signOut(auth);sf.appendChild(out);
+
+  window.cloudPush=d=>{
+    if(!user)return;
+    setStat('Menyimpan…');clearTimeout(timer);
+    timer=setTimeout(async()=>{
+      try{
+        const c=JSON.parse(JSON.stringify(d));
+        await setDoc(ref,{s:c.s,st:c.st,p:c.p,cid,by:user.email,updatedAt:serverTimestamp()});
+        setStat('☁ Tersimpan di cloud');
+      }catch(e){console.error(e);setStat('⚠ Gagal menyimpan')}
+    },500);
+  };
+
+  $('lf').onsubmit=async e=>{
+    e.preventDefault();$('le').textContent='';
+    try{await signInWithEmailAndPassword(auth,$('lm').value.trim(),$('lp').value)}
+    catch(err){$('le').textContent='Email atau password salah.'}
+  };
+
+  onAuthStateChanged(auth,u=>{
+    user=u;if(unsub){unsub();unsub=null}
+    $('login').hidden=!!u;
+    if(!u){setStat('Belum masuk');return}
+    setStat('Menyambungkan…');
+    unsub=onSnapshot(ref,snap=>{
+      if(snap.metadata.hasPendingWrites)return;
+      if(!snap.exists()){
+        // pertama kali: unggah data lokal ke cloud
+        if(!snap.metadata.fromCache)window.cloudPush(window.getData());
+        return;
+      }
+      const x=snap.data();
+      if(x.cid===cid){setStat('☁ Tersimpan di cloud');return}
+      window.setData({s:x.s,st:x.st,p:x.p});
+      setStat('☁ Tersinkron');
+    },err=>{console.error(err);setStat('⚠ Tidak punya akses / offline')});
+  });
+}
 </script>
 </body></html>

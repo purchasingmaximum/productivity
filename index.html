@@ -85,7 +85,7 @@ a.all{color:var(--ac);font-weight:700;font-size:13px;text-decoration:none}
 @media(max-width:860px){.sf{display:flex!important;border:0;padding:8px 0 0;flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap}}
 </style></head>
 <body>
-<div id="login"><form id="lf" class="card" style="width:100%;max-width:380px;margin:0"><h2 style="margin-bottom:14px">Silakan Masuk</h2><label for="lm">Email</label><input id="lm" type="email" required autocomplete="username"><label for="lp" style="margin-top:12px">Password</label><input id="lp" type="password" required autocomplete="current-password"><div id="le" style="color:var(--wr);margin-top:10px"></div><button class="pri" style="margin-top:14px;width:100%;justify-content:center">Masuk</button></form></div>
+<div id="login"><form id="lf" class="card" style="width:100%;max-width:380px;margin:0"><h2 style="margin-bottom:14px">Silakan Masuk</h2><label for="lm">Username atau email</label><input id="lm" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false"><label for="lp" style="margin-top:12px">Password</label><input id="lp" type="password" required autocomplete="current-password"><div id="le" style="color:var(--wr);margin-top:10px"></div><button class="pri" style="margin-top:14px;width:100%;justify-content:center">Masuk</button></form></div>
 <div class="app"><aside class="side"><div class="logo"><svg viewBox="0 0 220 64" width="100%" style="max-width:150px" role="img" aria-label="MAXIMUM The Ultimate"><circle cx="32" cy="32" r="31" fill="#fff"/><g fill="#101c36"><rect x="15" y="15" width="9.5" height="9.5"/><rect x="27" y="15" width="9.5" height="9.5"/><rect x="40" y="15" width="9.5" height="9.5"/><rect x="27" y="28" width="9.5" height="9.5"/><rect x="40" y="28" width="9.5" height="9.5"/><rect x="15" y="40" width="9.5" height="9.5"/><rect x="40" y="40" width="9.5" height="9.5"/></g><text x="76" y="37" fill="#fff" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="800" font-size="30" textLength="140" lengthAdjust="spacingAndGlyphs">MAXIMUM</text><text x="76" y="54" fill="#fff" font-family="Plus Jakarta Sans,Arial,sans-serif" font-weight="400" font-size="10" textLength="140" lengthAdjust="spacing">THE ULTIMATE</text></svg></div><div class="sl">MENU UTAMA</div><nav id="nav" role="tablist" aria-label="Menu"></nav><div class="sf"><b>Produktivitas Tim Budget</b><span>Maximum The Ultimate</span></div></aside>
 <main><header class="hd"><div><h1 id="ttl"></h1><p class="mut" id="sub"></p></div><div class="ha"><span class="dt" id="dt"></span><button class="pri" id="ta"></button></div></header><div id="v"></div></main></div>
 <script>
@@ -419,6 +419,7 @@ const firebaseConfig = {
   appId: "1:331713099730:web:40776f784063dcc2573a0b"};
 /* ===================================================== */
 
+const LOGIN_DOMAIN='maximum.app';
 const $=id=>document.getElementById(id);
 const sf=document.querySelector('.sf');
 const stat=document.createElement('span');stat.id='cs';sf.appendChild(stat);
@@ -450,7 +451,7 @@ if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('ISI')){
 
   $('lf').onsubmit=async e=>{
     e.preventDefault();$('le').textContent='';
-    try{await signInWithEmailAndPassword(auth,$('lm').value.trim(),$('lp').value)}
+    try{let em=$('lm').value.trim().toLowerCase();if(!em.includes('@'))em+='@'+LOGIN_DOMAIN;await signInWithEmailAndPassword(auth,em,$('lp').value)}
     catch(err){$('le').textContent='Email atau password salah.'}
   };
 

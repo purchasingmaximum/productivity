@@ -2,6 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem("tema_v1")==="gelap")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <title>MAXIMUM – Productivity Tim</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f5f6fa;--card:#fff;--tx:#0f1a33;--mut:#7b86a0;--bd:#eceef5;--ac:#4361ee;--ac2:#eef1ff;--wr:#e5484d;--ok:#16a368;--md:#e08a00;--bad:#e5484d}
@@ -83,6 +84,31 @@ a.all{color:var(--ac);font-weight:700;font-size:13px;text-decoration:none}
 #cs{color:#9fb0d3;margin-top:4px}
 .sf button.sec{padding:8px 12px;font-size:12px}
 @media(max-width:860px){.sf{display:flex!important;border:0;padding:8px 0 0;flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap}}
+
+.sw{position:relative;flex:none;width:46px;height:26px;border-radius:999px;border:0;padding:0;background:#c9cfdf;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-checked="true"]{background:var(--ac)}.sw[aria-checked="true"]::after{transform:translateX(20px)}
+.sw:focus-visible{outline:2px solid #c7d0ff;outline-offset:2px}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:16px}
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"]:root{color-scheme:dark;--bg:#0b1220;--card:#141d33;--tx:#e8ecf7;--mut:#8f9bb8;--bd:#25314f;--ac:#5b78ff;--ac2:#1d2a52;--wr:#ff6b70;--ok:#2ec98a;--md:#f0a020;--bad:#ff6b70}
+html[data-theme="dark"] .dt,html[data-theme="dark"] .kpi,html[data-theme="dark"] .chip,html[data-theme="dark"] button.sec,html[data-theme="dark"] .fil .sb,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--card)}
+html[data-theme="dark"] .dt,html[data-theme="dark"] .chip,html[data-theme="dark"] .kt{color:#b6c0da}
+html[data-theme="dark"] .chip.on{background:var(--ac)}
+html[data-theme="dark"] input:focus,html[data-theme="dark"] select:focus{outline-color:#3b4f9a}
+html[data-theme="dark"] th{color:#8f9bb8}
+html[data-theme="dark"] tr.avg td{background:#18233f}
+html[data-theme="dark"] .bar{background:#25314f}
+html[data-theme="dark"] .ki.b,html[data-theme="dark"] .es .ei{background:#1d2a52;color:#8ea2ff}
+html[data-theme="dark"] .ki.g,html[data-theme="dark"] .s-menang{background:#12382c;color:#2ec98a}
+html[data-theme="dark"] .ki.p{background:#2a2250;color:#a48cff}
+html[data-theme="dark"] .ki.o,html[data-theme="dark"] .s-jalan{background:#3d2c10;color:#f5b042}
+html[data-theme="dark"] .s-kalah,html[data-theme="dark"] .warn{background:#3d1c20;color:#ff6b70;border-color:#5a2a30}
+html[data-theme="dark"] [style*="#f0f2f8"]{background:#25314f!important}
+html[data-theme="dark"] [style*="#4a5573"]{color:#b6c0da!important}
+html[data-theme="dark"] svg text[fill="#0f1a33"]{fill:var(--tx)}
+html[data-theme="dark"] svg text[fill="#7b86a0"]{fill:var(--mut)}
+html[data-theme="dark"] .sw{background:#3a4668}html[data-theme="dark"] .sw[aria-checked="true"]{background:var(--ac)}
 </style></head>
 <body>
 <div id="login"><form id="lf" class="card" style="width:100%;max-width:380px;margin:0"><h2 style="margin-bottom:14px">Silakan Masuk</h2><label for="lm">Username atau email</label><input id="lm" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false"><label for="lp" style="margin-top:12px">Password</label><input id="lp" type="password" required autocomplete="current-password"><div id="le" style="color:var(--wr);margin-top:10px"></div><button class="pri" style="margin-top:14px;width:100%;justify-content:center">Masuk</button></form></div>
@@ -349,12 +375,16 @@ function settings(){
   F2.map(([k,l])=>`<div><label>${l}</label><input data-k="${k}" type="number" step="any" value="${D.s[k]}"></div>`).join('')+
   `</div><p><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)"><input type="checkbox" id="rk"${D.s.rank?' checked':''}>Tampilkan peringkat di dashboard (jika mati, urut abjad)</label></p>
   <p class="mut">Grade 1: omset sampai dengan batas 1. Grade 2: di atas batas 1 sampai dengan batas 2. Grade 3: di atas batas 2. Skor = bobot x grade. Mengubah bobot atau batas akan menghitung ulang semua bulan lama.</p></div>
+  <div class="card"><h2>Tampilan</h2><div class="tg" style="margin-top:10px"><div><b>Tema gelap</b><div class="mut">Aktifkan untuk mengganti tampilan ke tema gelap.</div></div><button type="button" class="sw" id="tm" role="switch" aria-label="Tema gelap" aria-checked="${document.documentElement.getAttribute('data-theme')==='dark'}"></button></div></div>
   <div class="card"><h2>Pegawai</h2>${D.st.map(x=>{const u=D.p.some(p=>p.pic===x.id||p.cf===x.id);
     return `<div class="srow"><input data-sn="${x.id}" value="${esc(x.n)}" aria-label="Nama pegawai"><button class="del" data-sd="${x.id}"${u?' disabled title="Sudah dipakai di project"':''}>Hapus</button></div>`}).join('')}
   <div class="srow"><input id="sa" placeholder="Nama pegawai baru"><button class="pri" id="sb">Tambah</button></div>
   <p class="mut">Setiap pegawai punya ID tetap, jadi mengganti nama tidak memutus data project lama. Pegawai yang sudah punya project tidak bisa dihapus.</p></div>`;
   document.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{D.s[el.dataset.k]=+el.value;save()});
   $('rk').onchange=e=>{D.s.rank=e.target.checked;save()};
+  $('tm').onclick=e=>{const on=e.currentTarget.getAttribute('aria-checked')!=='true';
+    if(on)document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');
+    e.currentTarget.setAttribute('aria-checked',on);try{localStorage.setItem('tema_v1',on?'gelap':'terang')}catch(x){}};
   document.querySelectorAll('[data-sn]').forEach(el=>el.onchange=()=>{
     const n=el.value.trim();if(n)D.st.find(x=>x.id===el.dataset.sn).n=n;save();settings()});
   document.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{

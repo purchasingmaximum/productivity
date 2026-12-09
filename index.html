@@ -112,6 +112,21 @@ html[data-theme="dark"] [style*="#4a5573"]{color:#b6c0da!important}
 html[data-theme="dark"] svg text[fill="#0f1a33"]{fill:var(--tx)}
 html[data-theme="dark"] svg text[fill="#7b86a0"]{fill:var(--mut)}
 .s-given{background:#f1ecff;color:#7c5cf0}
+main{padding:36px 44px 56px}h1{font-size:30px}.hd{margin-bottom:26px}
+.card{border-radius:16px;padding:24px;margin-bottom:18px}.tc{padding:6px 24px 10px}
+th{padding-top:16px;padding-bottom:12px;border-bottom:1px solid var(--bd)}td{padding:15px 8px}
+tbody tr:hover td{background:rgba(67,97,238,.035)}tr.avg:hover td{background:#f7f8fc}
+.sh{margin-bottom:18px}.sh h2{font-size:17px}
+.rk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ac2);color:var(--ac);font-size:12px;font-weight:800;margin-right:10px}.rk.t1{background:var(--ac);color:#fff}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}.hero h2{font-size:26px;letter-spacing:-.6px;margin:2px 0 0}
+.hs{display:flex}.hs>div{display:flex;flex-direction:column;padding:2px 30px;border-left:1px solid var(--bd)}.hs>div:last-child{padding-right:0}
+.hs span{font-size:12px;font-weight:600;color:var(--mut)}.hs b{font-size:28px;letter-spacing:-.8px;line-height:1.25}.hs small{font-size:12px;color:var(--mut)}
+table.st td:first-child{width:46%}
+table.st tr.sec td{font-size:11px;letter-spacing:.1em;font-weight:700;text-transform:uppercase;color:var(--ac);background:var(--ac2);padding:8px 12px}
+table.st tr.sec:hover td{background:var(--ac2)}
+table.st tr.tot td{border-top:2px solid var(--bd);font-size:16px;padding-top:18px}
+.pk{gap:8px}.chip{padding:8px 16px}
+@media(max-width:860px){main{padding:22px 16px 40px}.hs{width:100%}.hs>div{flex:1;padding:2px 14px}.hs>div:first-child{padding-left:0}.hs b{font-size:21px}table.st tr.sec td{display:block}table.st td:first-child{width:auto}}
 html[data-theme="dark"] .s-given{background:#2a2250;color:#a48cff}
 html[data-theme="dark"] .sw{background:#3a4668}html[data-theme="dark"] .sw[aria-checked="true"]{background:var(--ac)}
 </style></head>
@@ -122,6 +137,7 @@ html[data-theme="dark"] .sw{background:#3a4668}html[data-theme="dark"] .sw[aria-
 <script>
 const K='prod_v2';
 const def={s:{g1:1e9,g2:3e9,g3:5e9,g4:1e10,wp:50,wb:50,wc:100,wg:100,ws:50,pk:40,tk:5,th:5,rank:true},st:[],p:[]};
+const norm=d=>{(d.p||[]).forEach(p=>{if(p.st==='menang'||p.st==='kalah'||p.st==='given')p.dd=p.dp});return d};
 const $=id=>document.getElementById(id);
 const MN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const rp=n=>'Rp '+new Intl.NumberFormat('id-ID').format(n||0);
@@ -149,7 +165,7 @@ function load(){
   let d;try{d=JSON.parse(localStorage.getItem(K))}catch(e){}
   if(!d){d=JSON.parse(JSON.stringify(def));try{const o=JSON.parse(localStorage.getItem('prod_v1'));if(o)migrate(d,o)}catch(e){}}
   if(!d.st||!d.st.length)d.st=['Riani','Silvi','Jube'].map(mk);
-  d.s=Object.assign({},def.s,d.s||{});d.p=d.p||[];return d;
+  d.s=Object.assign({},def.s,d.s||{});d.p=d.p||[];return norm(d);
 }
 let D=load();
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(window.cloudPush)window.cloudPush(D)};
@@ -215,7 +231,7 @@ function tbl(a,m){
   const sorted=[...a].sort(s.rank?(p,q)=>q.g-p.g:(p,q)=>p.n.localeCompare(q.n));
   const av={k:A('k'),pk:A('pk'),h:A('h'),ph:A('ph'),w:W,l:Lo,wr:(W+Lo)?W/(W+Lo)*100:null,g:A('g')};
   return `<div class="scroll"><table class="rt"><thead><tr><th>Nama</th><th class="n">Pitching</th><th class="n">Hasil event</th><th class="n">Persen menang</th><th>Skor total</th></tr></thead><tbody>
-  ${sorted.map((x,i)=>row((s.rank?(i+1)+'. ':'')+esc(x.n)+(x.off?RS:''),x,x.off?'off':'')).join('')}${row('Rata-rata tim',av,'avg')}</tbody></table></div>
+  ${sorted.map((x,i)=>row((s.rank?`<span class="rk${i===0?' t1':''}">${i+1}</span>`:'')+esc(x.n)+(x.off?RS:''),x,x.off?'off':'')).join('')}${row('Rata-rata tim',av,'avg')}</tbody></table></div>
   <p class="mut"><b>Pitching</b>: poin saat ia yang mengajukan event, apa pun hasilnya. <b>Hasil event</b>: poin saat event menang (untuk yang menyiapkan event, plus bonus untuk yang pitching-nya menang), event given, dan saat event selesai. <b>Skor total</b> = Pitching + Hasil event. Batang membandingkan dengan skor tertinggi. <a href="#panduan" style="color:var(--ac)">Lihat cara hitungnya</a></p>`;
 }
 
@@ -275,7 +291,7 @@ function dash(mode){
   let h;
   if(mode==='tim'){
     h=warn+hd('Performa individu','Kontribusi pitching setiap anggota tim · '+per)+(none?`<div class="card">${es('Belum ada performa tercatat','Data individu akan muncul setelah pitching ditambahkan.')}</div>`:
-    `<div class="card"><div class="sh"><h2>Leaderboard tim · ${per}</h2><span class="mut">${D.s.rank?'Diurutkan berdasarkan skor total':'Diurutkan abjad'}</span></div>${tbl(r,len)}</div>${bd(vy,va,vb)}<div class="card"><h2>Skor per bulan ${vy}</h2>${chart()}</div>${pieCard(r,per)}`);
+    `<div class="card"><div class="sh"><h2>Leaderboard tim · ${per}</h2><span class="mut">${D.s.rank?'Diurutkan berdasarkan skor total':'Diurutkan abjad'}</span></div>${tbl(r,len)}</div><div class="card"><h2>Skor per bulan ${vy}</h2>${chart()}</div>${pieCard(r,per)}${bd(vy,va,vb)}`);
   }else{
     const rk=[...r].sort((a,b)=>b.g-a.g),ac=[...D.p].sort((a,b)=>(b.dd||b.dp||'').localeCompare(a.dd||a.dp||'')).slice(0,5);
     const nob=hold.filter(p=>!act(p.cf));
@@ -313,7 +329,7 @@ function projects(){
   <div><label for="fo">Nilai project sebelum PPN (boleh ketik 1,5M atau 750jt)</label><input id="fo" value="${v.o||''}"><div class="mut" id="fg"></div></div>
   <div id="wpp"><label for="fp">Yang pitching (PIC pitching)</label><select id="fp">${opt(v.pic,'Pilih',1)}</select></div>
   <div><label for="fs">Hasil</label><select id="fs"><option value="">Pilih hasil</option>${so(v.st)}</select></div>
-  <div id="wd"><label for="fd">Tanggal keputusan</label><input id="fd" type="date" value="${v.dd}"></div>
+
   <div id="wf"><label for="fc">Yang menyiapkan event (PIC confirm), wajib jika menang atau given</label><select id="fc">${opt(v.cf,'-',1)}</select></div>
   <div style="grid-column:1/-1"><label for="fnote">Catatan / alasan kalah</label><input id="fnote" value="${esc(v.note)}"></div></div>
   <div id="fe" style="margin-top:14px"></div><div style="margin-top:16px;display:flex;gap:8px"><button class="pri" id="fa">${p?'Simpan perubahan':'Tambah'}</button><button class="sec" id="fx">Batal</button></div></div>`:'')+
@@ -326,21 +342,18 @@ function projects(){
   if(sh){
   const pv=()=>{const o=parseRp($('fo').value);$('fg').textContent=o?rp(o)+' · Grade '+grade(o):'Format omset belum dikenali'};
   const sync=()=>{const s=$('fs').value,g=s==='given';
-    $('wpp').hidden=g;$('wd').hidden=g||!s;$('wf').hidden=!s||s==='kalah';
+    $('wpp').hidden=g;$('wf').hidden=!s||s==='kalah';
     $('ldp').textContent=g?'Tanggal event diberikan':'Tanggal pitching';
-    if(!s||g)$('fd').value='';else if(!$('fd').value)$('fd').value=today();
     if(s==='kalah')$('fc').value='';if(g)$('fp').value=''};
   $('fo').oninput=pv;$('fs').onchange=sync;pv();sync();
   $('fx').onclick=()=>{E=null;NF=false;projects()};
   $('fa').onclick=()=>{
-    const n=$('fn').value.trim(),o=parseRp($('fo').value),s=$('fs').value,g=s==='given',dp=$('fdp').value,dd=$('fd').value,e=[];
+    const n=$('fn').value.trim(),o=parseRp($('fo').value),s=$('fs').value,g=s==='given',dp=$('fdp').value,dd=dp,e=[];
     if(!n)e.push('Nama event wajib diisi.');
     if(!o)e.push('Omset belum valid.');
     if(!s)e.push('Hasil wajib dipilih (Menang, Kalah, atau Given).');
     if(!g&&!$('fp').value)e.push('PIC pitching wajib dipilih.');
     if(!dp)e.push('Tanggal wajib diisi.');
-    if(s&&!g&&!dd)e.push('Tanggal keputusan wajib diisi.');
-    if(s&&!g&&dd&&dp&&dd<dp)e.push('Tanggal keputusan tidak boleh sebelum tanggal pitching.');
     if((s==='menang'||g)&&!$('fc').value)e.push('Event menang atau given wajib punya PIC confirm.');
     if(e.length){$('fe').innerHTML='<div class="warn">'+e.map(esc).join('<br>')+'</div>';return}
     const r={id:E||Date.now(),n,c:p?p.c:'',o,pic:g?'':$('fp').value,st:s,dp,dd:g?dp:dd,cf:s==='kalah'?'':$('fc').value,note:$('fnote').value.trim(),ds:s==='kalah'?'':(p?(p.ds||''):'')};
@@ -363,7 +376,7 @@ function list(){
   ps.map(p=>`<tr><td data-l="Event"><b>${esc(p.n)}</b><div class="mut">${p.st==='given'?'diberikan':'pitching'} ${fmt(p.dp)}${p.note?' · '+esc(p.note):''}</div></td>
   <td class="n" data-l="Nilai">${rp(p.o)}<div class="mut">Grade ${grade(p.o)}</div></td>
   <td data-l="Yang pitching">${p.pic?nmh(p.pic):'-'}</td>
-  <td data-l="Status"><span class="badge s-${p.st}">${SL[p.st]}</span>${p.dd&&p.st!=='given'?`<div class="mut">${fmt(p.dd)}</div>`:''}</td>
+  <td data-l="Status"><span class="badge s-${p.st}">${SL[p.st]}</span></td>
   <td data-l="Yang menyiapkan event">${p.st==='menang'||p.st==='given'?(p.cf?nmh(p.cf):'<span style="color:var(--wr)">⚠ belum dipilih</span>'):'-'}</td>
   <td><button class="lk" data-e="${p.id}">Edit</button><button class="del" data-d="${p.id}">Hapus</button></td></tr>`).join('')+'</tbody></table>';
   $('pl').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{E=D.p.find(x=>x.id==b.dataset.e).id;projects();window.scrollTo(0,0)});
@@ -380,14 +393,14 @@ function guide(){
   ${it('1. Alur kerja',`Catat tiap pitching di halaman <b>Pitching</b> dan pilih hasilnya: <b>Menang</b> atau <b>Kalah</b>. Event yang diberikan tanpa pitching dicatat dengan hasil <b>Given</b>. Jika menang atau given, pilih <b>PIC confirm</b>, yaitu orang yang menyiapkan sampai event jadi. Event menang dan given otomatis muncul di halaman <b>Event</b>.`)}
   ${it('2. Grade',`Otomatis dari omset before VAT, tidak diinput manual. Ada 5 grade. Grade 1: sampai ${rp(c.g1)}. Grade 2: sampai ${rp(c.g2)}. Grade 3: sampai ${rp(c.g3)}. Grade 4: sampai ${rp(c.g4)}. Grade 5: di atas ${rp(c.g4)}. Batasnya bisa diubah di bawah.`)}
   ${it('3. Poin pitching',`Untuk <b>yang pitching</b>, dihitung pada tanggal pitching, apa pun hasilnya. Rumus: bobot pitching (${c.wp}%) × grade. Contoh: grade 2 = ${f1(c.wp/100*2)} poin.`)}
-  ${it('4. Poin hasil menang',`Dihitung pada tanggal keputusan, hanya jika project <b>menang</b>. Ada dua penerima: <b>yang menyiapkan event</b> mendapat bobot confirm (${c.wc}%) × grade, dan <b>yang pitching</b> mendapat bonus menang (${c.wb}%) × grade. Contoh grade 2: ${f1(c.wc/100*2)} poin untuk yang menyiapkan event dan ${f1(c.wb/100*2)} poin untuk yang pitching. Jika orangnya sama, poinnya dijumlah.<br><b>Event given</b> (tanpa pitching): tidak ada poin pitching maupun bonus menang. Yang menyiapkan event mendapat bobot given (${c.wg}%) × grade.`)}
+  ${it('4. Poin hasil menang',`Dihitung pada tanggal pitching, hanya jika project <b>menang</b>. Ada dua penerima: <b>yang menyiapkan event</b> mendapat bobot confirm (${c.wc}%) × grade, dan <b>yang pitching</b> mendapat bonus menang (${c.wb}%) × grade. Contoh grade 2: ${f1(c.wc/100*2)} poin untuk yang menyiapkan event dan ${f1(c.wb/100*2)} poin untuk yang pitching. Jika orangnya sama, poinnya dijumlah.<br><b>Event given</b> (tanpa pitching): tidak ada poin pitching maupun bonus menang. Yang menyiapkan event mendapat bobot given (${c.wg}%) × grade.`)}
   ${it('5. Skor total',`Skor total = poin pitching + poin hasil (menang, given, dan menyelesaikan event). Tidak ada target, jadi tidak ada persentase: yang dibandingkan adalah poin antar orang. Batang di sebelah angka membandingkan dengan orang yang skornya tertinggi.<br><b>Contoh:</b> Riani pitching 3 event dengan grade 1, 2, 2 (bobot ${c.wp}%), jadi poin pitching = ${f1(c.wp/100*5)}. Ia juga menyiapkan 1 event menang grade 3, jadi poin hasil menang = ${f1(c.wc/100*3)}. Skor total Riani = <b>${f1(c.wp/100*5+c.wc/100*3)} poin</b>.`)}
   ${it('6. Mengatur pitching vs hasil',`Kalau tim merasa pitching terlalu menguntungkan, kecilkan <b>bobot pitching</b> di Pengaturan, supaya pitching sebanyak apa pun tidak mengalahkan event yang benar-benar menang.`)}
   ${it('7. Win rate',`Menang ÷ (menang + kalah) pada pitching yang keputusannya jatuh di rentang yang dipilih. Pitching yang masih berjalan tidak dihitung. Contoh: 3 menang, 1 kalah = 75%.`)}
   ${it('8. Kontribusi (pie chart)',`Pie chart membagi satu "kue" antar anggota: poin orang ÷ jumlah poin semua orang × 100. Pilihan di pojok kartu: Skor total, Pitching, atau Hasil menang.<br><b>Contoh:</b> skor Riani 6, Silvi 3, Jube 3, total 12. Porsi Riani = 6 ÷ 12 = <b>50%</b>, Silvi dan Jube masing-masing 25%. Orang dengan nilai 0 tidak muncul.`)}
   ${it('9. Rentang periode',`Pilih <b>Dari bulan</b> s/d <b>Sampai bulan</b> dan tahun. Tombol <b>Sejak Januari</b> mengatur awal ke Januari, <b>Setahun penuh</b> mengatur Januari–Desember. Skor tim dibandingkan dengan periode sebelumnya yang panjangnya sama.`)}
   ${it('10. Event berjalan dan selesai',`Menang atau confirm belum berarti selesai. Event dihitung <b>Berjalan</b> sampai PIC confirm mengisi <b>tanggal selesai</b> (halaman Event → Edit). Kartu "Event yang sedang dipegang" di Ringkasan menunjukkan siapa memegang event apa. Saat tanggal selesai diisi, PIC confirm mendapat poin menyelesaikan event: bobot selesai (${c.ws}%) × grade.`)}
-  ${it('11. Tips input',`Omset boleh diketik singkat: 1,5M, 750jt, atau 500rb. Project menang wajib punya PIC confirm, dan tanggal keputusan tidak boleh sebelum tanggal pitching. Di Pengaturan, pegawai yang keluar bisa ditandai Resign (masih terlihat di daftar, bisa diaktifkan lagi) atau Hapus (hilang dari daftar). Pada keduanya, namanya tetap muncul di event dan statistik lama dengan warna abu-abu, tapi tidak bisa dipilih untuk project baru.`)}</details>`;
+  ${it('11. Tips input',`Omset boleh diketik singkat: 1,5M, 750jt, atau 500rb. Project menang wajib punya PIC confirm. Semua poin hasil dihitung pada tanggal pitching. Di Pengaturan, pegawai yang keluar bisa ditandai Resign (masih terlihat di daftar, bisa diaktifkan lagi) atau Hapus (hilang dari daftar). Pada keduanya, namanya tetap muncul di event dan statistik lama dengan warna abu-abu, tapi tidak bisa dipilih untuk project baru.`)}</details>`;
 }
 function settings(){
   const F2=[['g1','Grade 1: nilai project sampai (Rp)'],['g2','Grade 2: nilai project sampai (Rp)'],['g3','Grade 3: nilai project sampai (Rp)'],['g4','Grade 4: nilai project sampai (Rp), di atasnya Grade 5'],['wp','Bobot poin untuk yang pitching (%)'],['wb','Bonus poin untuk yang pitching saat menang (%)'],['wc','Bobot poin untuk yang menyiapkan event hasil pitching (%)'],['wg','Bobot poin event given tanpa pitching (%)'],['ws','Bobot poin menyelesaikan event (%)']];
@@ -428,7 +441,7 @@ function events(){
   <select id="est"><option value="">Semua status</option><option value="jalan"${EF.st==='jalan'?' selected':''}>Berjalan</option><option value="selesai"${EF.st==='selesai'?' selected':''}>Selesai</option></select></div><div class="card tc scroll" id="el"></div>`;
   const L=()=>{
     const q=EF.q.toLowerCase(),ev=D.p.filter(x=>(x.st==='menang'||x.st==='given')&&(!EF.pic||x.cf===EF.pic)&&(!EF.st||(EF.st==='selesai')===!!x.ds)&&(!q||(x.n+' '+x.c+' '+(x.cf?nm(x.cf):'')).toLowerCase().includes(q))).sort((a,b)=>(!!a.ds-!!b.ds)||(b.dd||'').localeCompare(a.dd||''));
-    $('el').innerHTML=ev.length?`<table class="rt"><thead><tr><th>Nama event</th><th>Penanggung jawab</th><th>Keputusan</th><th>Status</th><th></th></tr></thead><tbody>${ev.map(x=>`<tr><td data-l="Nama event"><b>${esc(x.n)}</b>${x.st==='given'?' <span class="badge s-given">Given</span>':''}</td><td data-l="Penanggung jawab">${x.cf?nmh(x.cf):'<span style="color:var(--wr)">⚠ belum ada</span>'}</td><td data-l="Keputusan">${fmt(x.dd)}</td><td data-l="Status">${x.ds?`<span class="badge s-menang">Selesai · ${fmt(x.ds)}</span>`:'<span class="badge s-jalan">Berjalan</span>'}</td><td><button class="lk" data-e="${x.id}">Edit</button></td></tr>`).join('')}</tbody></table>`:es('Belum ada event','Klik tombol tambah untuk membuat entri pertama.');
+    $('el').innerHTML=ev.length?`<table class="rt"><thead><tr><th>Nama event</th><th>Penanggung jawab</th><th>Tanggal</th><th>Status</th><th></th></tr></thead><tbody>${ev.map(x=>`<tr><td data-l="Nama event"><b>${esc(x.n)}</b>${x.st==='given'?' <span class="badge s-given">Given</span>':''}</td><td data-l="Penanggung jawab">${x.cf?nmh(x.cf):'<span style="color:var(--wr)">⚠ belum ada</span>'}</td><td data-l="Tanggal">${fmt(x.dp)}</td><td data-l="Status">${x.ds?`<span class="badge s-menang">Selesai · ${fmt(x.ds)}</span>`:'<span class="badge s-jalan">Berjalan</span>'}</td><td><button class="lk" data-e="${x.id}">Edit</button></td></tr>`).join('')}</tbody></table>`:es('Belum ada event','Klik tombol tambah untuk membuat entri pertama.');
     $('el').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{EV=D.p.find(x=>x.id==b.dataset.e).id;events();window.scrollTo(0,0)});
   };
   if(p){
@@ -436,7 +449,7 @@ function events(){
     $('ex').onclick=()=>{EV=null;events()};
     $('esv').onclick=()=>{
       if(!$('ec').value){alert('Event yang menang wajib punya PIC confirm.');return}
-      const ds=$('eds').value;if(ds&&p.dd&&ds<p.dd){alert('Tanggal selesai tidak boleh sebelum tanggal keputusan.');return}
+      const ds=$('eds').value;if(ds&&p.dd&&ds<p.dd){alert('Tanggal selesai tidak boleh sebelum tanggal pitching.');return}
       p.cf=$('ec').value;p.ds=ds;save();EV=null;events();
     };
   }
@@ -458,24 +471,30 @@ function rkm(){
   if(RK&&!D.st.some(x=>x.id===RK))RK='';
   const per=va===1&&vb===12?'Setahun penuh '+vy:va===vb?MN[va-1]+' '+vy:MN[va-1]+' – '+MN[vb-1]+' '+vy;
   const st=stat(RK,vy,va,vb),sm=l=>l.reduce((t,p)=>t+p.o,0),who=RK?nm(RK):'Seluruh tim',nd=st.mn.length+st.kl.length;
-  const tiles=[
-    kp('Jumlah event',st.ev.length,'Semua pitching dan given yang bergerak di periode ini','cal','b'),
-    kp('Harga event',rp(sm(st.ev)),'Total nilai sebelum PPN','trend','p'),
-    kp('Pitching',st.pt.length,'Skor pitching: '+f1(st.k)+' poin','target','b'),
-    kp('Menang',st.mn.length,'Skor menang: '+f1(st.hw)+' poin','trophy','g'),
-    kp('Uang diperoleh (menang)',rp(sm(st.mn)),'Dari '+st.mn.length+' event yang dimenangkan','trophy','g'),
-    kp('Kalah',st.kl.length,'Nilai '+rp(sm(st.kl))+' tidak berhasil','target','o'),
-    kp('Confirmed',st.cf.length,'Skor confirmed: '+f1(st.hc)+' poin','users','p'),
-    kp('Given (tanpa pitching)',st.gv.length,'Skor given: '+f1(st.hg)+' poin · '+rp(sm(st.gv)),'inbox','p'),
-    kp('Menyelesaikan event',st.sl.length,'Skor selesai: '+f1(st.hs)+' poin','cal','g'),
-    kp('Winrate',st.wr===null?'-':pc(st.wr),st.mn.length+' menang dari '+nd+' pitching diputuskan','trend','o'),
-    kp('Total skor',f1(st.g)+' poin','Pitching + hasil event','users','b')];
-  const evT=st.ev.length?`<div class="scroll"><table class="rt"><thead><tr><th>Event</th><th class="n">Nilai</th><th>Yang pitching</th><th>PIC confirm</th><th>Hasil</th><th class="n">Uang diperoleh</th><th>Selesai</th></tr></thead><tbody>${st.ev.map(p=>`<tr><td data-l="Event"><b>${esc(p.n)}</b><div class="mut">${p.st==='given'?'diberikan':'pitching'} ${fmt(p.dp)}</div></td><td class="n" data-l="Nilai">${rp(p.o)}<div class="mut">Grade ${grade(p.o)}</div></td><td data-l="Yang pitching">${p.pic?nmh(p.pic):'-'}</td><td data-l="PIC confirm">${p.cf?nmh(p.cf):'-'}</td><td data-l="Hasil"><span class="badge s-${p.st}">${SL[p.st]}</span>${p.dd&&p.st!=='given'?`<div class="mut">${fmt(p.dd)}</div>`:''}</td><td class="n" data-l="Uang diperoleh">${p.st==='menang'&&(!RK||p.pic===RK)?'<b style="color:var(--ok)">'+rp(p.o)+'</b>':'-'}</td><td data-l="Selesai">${p.st==='kalah'||p.st==='pitching'?'-':p.ds?'<span class="badge s-menang">'+fmt(p.ds)+'</span>':'<span class="badge s-jalan">Berjalan</span>'}</td></tr>`).join('')}</tbody></table></div>`:es('Tidak ada event','Belum ada pitching atau event pada periode ini.');
-  $('v').innerHTML=`<div class="sh"><div><h2>Rangkuman · ${per}</h2><p class="mut">Pilih seluruh tim atau satu orang untuk melihat angka dan daftar event-nya.</p></div>${sel()}</div>
+  const dash_='<span class="mut">-</span>';
+  const sec=t=>`<tr class="sec"><td colspan="4">${t}</td></tr>`;
+  const r=(l,n,sk,nl,note)=>`<tr><td data-l="Aspek"><b>${l}</b>${note?`<div class="mut">${note}</div>`:''}</td><td class="n" data-l="Jumlah">${n}</td><td class="n" data-l="Skor">${sk===null?dash_:f1(sk)+' <span class="mut">poin</span>'}</td><td class="n" data-l="Nilai event">${rp(nl)}</td></tr>`;
+  const tb=`<div class="scroll"><table class="rt st"><thead><tr><th>Aspek</th><th class="n">Jumlah</th><th class="n">Skor</th><th class="n">Nilai event</th></tr></thead><tbody>
+    ${r('Seluruh event',st.ev.length,null,sm(st.ev),'Semua pitching dan given pada periode ini')}
+    ${sec('Pitching')}
+    ${r('Pitching',st.pt.length,st.k,sm(st.pt))}
+    ${r('Menang',st.mn.length,st.hw,sm(st.mn),'Nilai = uang yang berhasil diperoleh')}
+    ${r('Kalah',st.kl.length,null,sm(st.kl))}
+    ${sec('Pelaksanaan event')}
+    ${r('Confirmed',st.cf.length,st.hc,sm(st.cf),'Menyiapkan event yang menang')}
+    ${r('Given',st.gv.length,st.hg,sm(st.gv),'Event tanpa pitching')}
+    ${r('Menyelesaikan event',st.sl.length,st.hs,sm(st.sl))}
+    <tr class="tot"><td data-l="Aspek"><b>Total skor</b></td><td class="n" data-l="Jumlah"></td><td class="n" data-l="Skor"><b>${f1(st.g)} poin</b></td><td class="n" data-l="Nilai event"></td></tr></tbody></table></div>`;
+  const evT=st.ev.length?`<div class="scroll"><table class="rt"><thead><tr><th>Event</th><th class="n">Nilai</th><th>Yang pitching</th><th>PIC confirm</th><th>Hasil</th><th class="n">Uang diperoleh</th><th>Selesai</th></tr></thead><tbody>${st.ev.map(p=>`<tr><td data-l="Event"><b>${esc(p.n)}</b><div class="mut">${p.st==='given'?'diberikan':'pitching'} ${fmt(p.dp)}</div></td><td class="n" data-l="Nilai">${rp(p.o)}<div class="mut">Grade ${grade(p.o)}</div></td><td data-l="Yang pitching">${p.pic?nmh(p.pic):'-'}</td><td data-l="PIC confirm">${p.cf?nmh(p.cf):'-'}</td><td data-l="Hasil"><span class="badge s-${p.st}">${SL[p.st]}</span></td><td class="n" data-l="Uang diperoleh">${p.st==='menang'&&(!RK||p.pic===RK)?'<b style="color:var(--ok)">'+rp(p.o)+'</b>':'-'}</td><td data-l="Selesai">${p.st==='kalah'||p.st==='pitching'?'-':p.ds?'<span class="badge s-menang">'+fmt(p.ds)+'</span>':'<span class="badge s-jalan">Berjalan</span>'}</td></tr>`).join('')}</tbody></table></div>`:es('Tidak ada event','Belum ada pitching atau event pada periode ini.');
+  $('v').innerHTML=`<div class="sh"><div><h2>Rangkuman · ${per}</h2><p class="mut">Pilih seluruh tim atau satu orang.</p></div>${sel()}</div>
   <div class="pk" style="margin-bottom:18px"><button type="button" class="chip${RK?'':' on'}" data-s="">Seluruh tim</button>${D.st.filter(x=>!x.hid).map(x=>`<button type="button" class="chip${RK===x.id?' on':''}" data-s="${x.id}">${esc(x.n)}${x.off?' (resign)':''}</button>`).join('')}</div>
-  <div class="kg">${tiles.join('')}</div>
+  <div class="card hero"><div><span class="mut">${per}</span><h2>${esc(who)}</h2></div><div class="hs">
+    <div><span>Total skor</span><b>${f1(st.g)}</b><small>poin</small></div>
+    <div><span>Winrate</span><b>${st.wr===null?'-':pc(st.wr)}</b><small>${st.mn.length} menang dari ${nd} diputuskan</small></div>
+    <div><span>Uang diperoleh</span><b>${rp(sm(st.mn))}</b><small>dari ${st.mn.length} event menang</small></div></div></div>
+  <div class="card tc"><div class="sh" style="padding-top:18px"><div><h2>Rincian angka</h2><p class="mut">Urut dari pitching sampai event selesai</p></div></div>${tb}</div>
   <div class="card"><h2>Skor per bulan ${vy}</h2><p class="mut" style="margin:2px 0 8px">${esc(who)}</p>${chart(RK)}</div>
-  <div class="card tc"><div class="sh" style="padding-top:16px"><div><h2>Event · ${esc(who)}</h2><p class="mut">${st.ev.length} event pada ${per}</p></div></div>${evT}</div>`;
+  <div class="card tc"><div class="sh" style="padding-top:18px"><div><h2>Daftar event</h2><p class="mut">${st.ev.length} event · ${esc(who)}</p></div></div>${evT}</div>`;
   $('va').onchange=e=>{va=+e.target.value;if(vb<va)vb=va;rkm()};
   $('vb').onchange=e=>{vb=+e.target.value;if(va>vb)va=vb;rkm()};
   $('vy').onchange=e=>{vy=+e.target.value;rkm()};
@@ -496,7 +515,7 @@ function go(){
   T[t]();
 }
 window.getData=()=>D;
-window.setData=x=>{D={s:Object.assign({},def.s,x.s||{}),st:x.st&&x.st.length?x.st:D.st,p:x.p||[]};try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(!E&&!NF&&!EV)go()};
+window.setData=x=>{D={s:Object.assign({},def.s,x.s||{}),st:x.st&&x.st.length?x.st:D.st,p:x.p||[]};norm(D);try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(!E&&!NF&&!EV)go()};
 addEventListener('hashchange',go);go();
 </script>
 <script type="module">

@@ -377,7 +377,7 @@ function guide(){
   ${it('8. Kontribusi (pie chart)',`Pie chart membagi satu "kue" antar anggota: poin orang ÷ jumlah poin semua orang × 100. Pilihan di pojok kartu: Skor total, Pitching, atau Hasil menang.<br><b>Contoh:</b> skor Riani 6, Silvi 3, Jube 3, total 12. Porsi Riani = 6 ÷ 12 = <b>50%</b>, Silvi dan Jube masing-masing 25%. Orang dengan nilai 0 tidak muncul.`)}
   ${it('9. Rentang periode',`Pilih <b>Dari bulan</b> s/d <b>Sampai bulan</b> dan tahun. Tombol <b>Sejak Januari</b> mengatur awal ke Januari, <b>Setahun penuh</b> mengatur Januari–Desember. Skor tim dibandingkan dengan periode sebelumnya yang panjangnya sama.`)}
   ${it('10. Event berjalan dan selesai',`Menang atau confirm belum berarti selesai. Event dihitung <b>Berjalan</b> sampai PIC confirm mengisi <b>tanggal selesai</b> (halaman Event → Edit). Kartu "Event yang sedang dipegang" di Ringkasan menunjukkan siapa memegang event apa. Saat ini tanggal selesai belum memengaruhi poin.`)}
-  ${it('11. Tips input',`Omset boleh diketik singkat: 1,5M, 750jt, atau 500rb. Project menang wajib punya PIC confirm, dan tanggal keputusan tidak boleh sebelum tanggal pitching. Pegawai yang resign ditandai lewat tombol Resign di Pengaturan: namanya tetap muncul di event dan statistik lama dengan warna abu-abu, tapi tidak bisa dipilih untuk project baru.`)}</details>`;
+  ${it('11. Tips input',`Omset boleh diketik singkat: 1,5M, 750jt, atau 500rb. Project menang wajib punya PIC confirm, dan tanggal keputusan tidak boleh sebelum tanggal pitching. Di Pengaturan, pegawai yang keluar bisa ditandai Resign (masih terlihat di daftar, bisa diaktifkan lagi) atau Hapus (hilang dari daftar). Pada keduanya, namanya tetap muncul di event dan statistik lama dengan warna abu-abu, tapi tidak bisa dipilih untuk project baru.`)}</details>`;
 }
 function settings(){
   const F2=[['g1','Grade 1: nilai project sampai (Rp)'],['g2','Grade 2: nilai project sampai (Rp)'],['wp','Bobot poin untuk yang pitching (%)'],['wb','Bonus poin untuk yang pitching saat menang (%)'],['wc','Bobot poin untuk yang menyiapkan event (%)']];
@@ -386,10 +386,10 @@ function settings(){
   `</div><p><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx)"><input type="checkbox" id="rk"${D.s.rank?' checked':''}>Tampilkan peringkat di dashboard (jika mati, urut abjad)</label></p>
   <p class="mut">Grade 1: omset sampai dengan batas 1. Grade 2: di atas batas 1 sampai dengan batas 2. Grade 3: di atas batas 2. Skor = bobot x grade. Mengubah bobot atau batas akan menghitung ulang semua bulan lama.</p></div>
   <div class="card"><h2>Tampilan</h2><div class="tg" style="margin-top:10px"><div><b>Tema gelap</b><div class="mut">Aktifkan untuk mengganti tampilan ke tema gelap.</div></div><button type="button" class="sw" id="tm" role="switch" aria-label="Tema gelap" aria-checked="${document.documentElement.getAttribute('data-theme')==='dark'}"></button></div></div>
-  <div class="card"><h2>Pegawai</h2>${D.st.map(x=>{const u=D.p.some(p=>p.pic===x.id||p.cf===x.id);
-    return `<div class="srow${x.off?' off':''}"><input data-sn="${x.id}" value="${esc(x.n)}" aria-label="Nama pegawai">${x.off?`<span class="rs" style="align-self:center">resign</span><button class="lk" data-re="${x.id}">Aktifkan lagi</button>`:`<button class="del" data-sd="${x.id}">${u?'Resign':'Hapus'}</button>`}</div>`}).join('')}
+  <div class="card"><h2>Pegawai</h2>${D.st.filter(x=>!x.hid).map(x=>{
+    return `<div class="srow${x.off?' off':''}"><input data-sn="${x.id}" value="${esc(x.n)}" aria-label="Nama pegawai">${x.off?`<span class="rs" style="align-self:center">resign</span><button class="lk" data-re="${x.id}">Aktifkan lagi</button>`:`<button class="lk" data-rs="${x.id}">Resign</button>`}<button class="del" data-sd="${x.id}">Hapus</button></div>`}).join('')}
   <div class="srow"><input id="sa" placeholder="Nama pegawai baru"><button class="pri" id="sb">Tambah</button></div>
-  <p class="mut">Setiap pegawai punya ID tetap, jadi mengganti nama tidak memutus data project lama. Pegawai yang sudah punya project tidak dihapus permanen, tapi ditandai Resign (abu-abu): namanya tetap ada di data lama, hanya tidak muncul di pilihan PIC baru. Bisa diaktifkan lagi kapan saja.</p></div>`;
+  <p class="mut">Setiap pegawai punya ID tetap, jadi mengganti nama tidak memutus data project lama. Resign: tetap terlihat di daftar ini dan bisa diaktifkan lagi. Hapus: hilang dari daftar ini. Pada pegawai yang sudah punya project, kedua pilihan tetap menyimpan nama dan skornya di data lama (abu-abu), hanya tidak muncul di pilihan PIC baru.</p></div>`;
   document.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{D.s[el.dataset.k]=+el.value;save()});
   $('rk').onchange=e=>{D.s.rank=e.target.checked;save()};
   $('tm').onclick=e=>{const on=e.currentTarget.getAttribute('aria-checked')!=='true';
@@ -399,9 +399,10 @@ function settings(){
     const n=el.value.trim();if(n)D.st.find(x=>x.id===el.dataset.sn).n=n;save();settings()});
   document.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.sd,u=D.p.filter(p=>p.pic===id||p.cf===id).length;
-    if(u){if(!confirm('Pegawai ini terkait dengan '+u+' project/event. Ia akan ditandai Resign: namanya dan skornya tetap tampil di data lama (dengan warna abu-abu), tapi tidak muncul lagi di pilihan PIC baru. Lanjut?'))return;
-      D.st.find(x=>x.id===id).off=true;save();settings();return}
+    if(u){if(!confirm('Pegawai ini terkait dengan '+u+' project/event. Ia akan dihapus dari daftar pegawai, tapi namanya dan semua skornya tetap tampil di data lama (warna abu-abu). Ia tidak muncul lagi di Pengaturan maupun pilihan PIC baru. Lanjut?'))return;
+      const z=D.st.find(x=>x.id===id);z.off=true;z.hid=true;save();settings();return}
     if(!confirm('Hapus pegawai ini?'))return;D.st=D.st.filter(x=>x.id!==id);save();settings()});
+  document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{if(!confirm('Tandai pegawai ini resign? Namanya dan skornya tetap tampil di data lama (abu-abu), tapi tidak muncul di pilihan PIC baru. Bisa diaktifkan lagi kapan saja.'))return;D.st.find(x=>x.id===b.dataset.rs).off=true;save();settings()});
   document.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{D.st.find(x=>x.id===b.dataset.re).off=false;save();settings()});
   $('sb').onclick=()=>{const n=$('sa').value.trim();if(!n)return;D.st.push(mk(n));save();settings()};
 }

@@ -122,6 +122,11 @@ tbody tr:hover td{background:rgba(67,97,238,.035)}tr.avg:hover td{background:#f7
 .hs{display:flex}.hs>div{display:flex;flex-direction:column;padding:2px 30px;border-left:1px solid var(--bd)}.hs>div:last-child{padding-right:0}
 .hs span{font-size:12px;font-weight:600;color:var(--mut)}.hs b{font-size:28px;letter-spacing:-.8px;line-height:1.25}.hs small{font-size:12px;color:var(--mut)}
 table.st td:first-child{width:46%}
+table.cmp td:first-child,table.cmp th:first-child{position:sticky;left:0;background:var(--card);z-index:1;min-width:150px}
+table.cmp td.n,table.cmp th.n{text-align:center;min-width:96px}
+table.cmp td.best{background:var(--ac2);color:var(--ac)}table.cmp td.best .mut{color:inherit;opacity:.75}
+table.cmp td.tm,table.cmp th.tm{border-left:1px solid var(--bd);color:var(--mut)}table.cmp th.me{color:var(--ac)}
+table.cmp tr.tot td{border-top:2px solid var(--bd);font-size:15px}table.cmp td b{font-size:15px}
 table.st tr.sec td{font-size:11px;letter-spacing:.1em;font-weight:700;text-transform:uppercase;color:var(--ac);background:var(--ac2);padding:8px 12px}
 table.st tr.sec:hover td{background:var(--ac2)}
 table.st tr.tot td{border-top:2px solid var(--bd);font-size:16px;padding-top:18px}
@@ -472,6 +477,22 @@ function rkm(){
   const per=va===1&&vb===12?'Setahun penuh '+vy:va===vb?MN[va-1]+' '+vy:MN[va-1]+' – '+MN[vb-1]+' '+vy;
   const st=stat(RK,vy,va,vb),sm=l=>l.reduce((t,p)=>t+p.o,0),who=RK?nm(RK):'Seluruh tim',nd=st.mn.length+st.kl.length;
   const dash_='<span class="mut">-</span>';
+  const P=D.st.filter(x=>!x.hid).map(x=>({x,s:stat(x.id,vy,va,vb)})).filter(o=>!o.x.off||o.s.ev.length),TM=st;
+  const MT=[
+    ['Jumlah event',s=>s.ev.length,v=>v,s=>''],
+    ['Harga event',s=>sm(s.ev),rp,s=>''],
+    ['Pitching',s=>s.pt.length,v=>v,s=>f1(s.k)+' poin'],
+    ['Menang',s=>s.mn.length,v=>v,s=>f1(s.hw)+' poin'],
+    ['Uang diperoleh',s=>sm(s.mn),rp,s=>''],
+    ['Kalah',s=>s.kl.length,v=>v,s=>'',1],
+    ['Winrate',s=>s.wr===null?0:s.wr,v=>v?pc(v):'-',s=>s.mn.length+' dari '+(s.mn.length+s.kl.length)],
+    ['Confirmed',s=>s.cf.length,v=>v,s=>f1(s.hc)+' poin'],
+    ['Given',s=>s.gv.length,v=>v,s=>f1(s.hg)+' poin'],
+    ['Menyelesaikan event',s=>s.sl.length,v=>v,s=>f1(s.hs)+' poin'],
+    ['Total skor',s=>s.g,v=>f1(v)+' poin',s=>'']];
+  const cmp=P.length?`<div class="card tc"><div class="sh" style="padding-top:18px"><div><h2>Perbandingan antar orang</h2><p class="mut">Angka tertinggi di tiap baris diberi warna · ${per}</p></div></div><div class="scroll"><table class="cmp"><thead><tr><th>Aspek</th>${P.map(o=>`<th class="n${RK===o.x.id?' me':''}">${esc(o.x.n)}${o.x.off?' (resign)':''}</th>`).join('')}<th class="n tm">Seluruh tim</th></tr></thead><tbody>${MT.map(m=>{
+    const vs=P.map(o=>m[1](o.s)),mx=Math.max(...vs),cell=(v,s,c)=>`<td class="n${c||''}"><b>${m[2](v)}</b>${m[3](s)?`<div class="mut">${m[3](s)}</div>`:''}</td>`;
+    return `<tr class="${m[0]==='Total skor'?'tot':''}"><td><b>${m[0]}</b></td>${P.map((o,i)=>cell(vs[i],o.s,!m[4]&&P.length>1&&mx>0&&vs[i]===mx?' best':'')).join('')}${cell(m[1](TM),TM,' tm')}</tr>`}).join('')}</tbody></table></div></div>`:'';
   const sec=t=>`<tr class="sec"><td colspan="4">${t}</td></tr>`;
   const r=(l,n,sk,nl,note)=>`<tr><td data-l="Aspek"><b>${l}</b>${note?`<div class="mut">${note}</div>`:''}</td><td class="n" data-l="Jumlah">${n}</td><td class="n" data-l="Skor">${sk===null?dash_:f1(sk)+' <span class="mut">poin</span>'}</td><td class="n" data-l="Nilai event">${rp(nl)}</td></tr>`;
   const tb=`<div class="scroll"><table class="rt st"><thead><tr><th>Aspek</th><th class="n">Jumlah</th><th class="n">Skor</th><th class="n">Nilai event</th></tr></thead><tbody>
@@ -487,6 +508,8 @@ function rkm(){
     <tr class="tot"><td data-l="Aspek"><b>Total skor</b></td><td class="n" data-l="Jumlah"></td><td class="n" data-l="Skor"><b>${f1(st.g)} poin</b></td><td class="n" data-l="Nilai event"></td></tr></tbody></table></div>`;
   const evT=st.ev.length?`<div class="scroll"><table class="rt"><thead><tr><th>Event</th><th class="n">Nilai</th><th>Yang pitching</th><th>PIC confirm</th><th>Hasil</th><th class="n">Uang diperoleh</th><th>Selesai</th></tr></thead><tbody>${st.ev.map(p=>`<tr><td data-l="Event"><b>${esc(p.n)}</b><div class="mut">${p.st==='given'?'diberikan':'pitching'} ${fmt(p.dp)}</div></td><td class="n" data-l="Nilai">${rp(p.o)}<div class="mut">Grade ${grade(p.o)}</div></td><td data-l="Yang pitching">${p.pic?nmh(p.pic):'-'}</td><td data-l="PIC confirm">${p.cf?nmh(p.cf):'-'}</td><td data-l="Hasil"><span class="badge s-${p.st}">${SL[p.st]}</span></td><td class="n" data-l="Uang diperoleh">${p.st==='menang'&&(!RK||p.pic===RK)?'<b style="color:var(--ok)">'+rp(p.o)+'</b>':'-'}</td><td data-l="Selesai">${p.st==='kalah'||p.st==='pitching'?'-':p.ds?'<span class="badge s-menang">'+fmt(p.ds)+'</span>':'<span class="badge s-jalan">Berjalan</span>'}</td></tr>`).join('')}</tbody></table></div>`:es('Tidak ada event','Belum ada pitching atau event pada periode ini.');
   $('v').innerHTML=`<div class="sh"><div><h2>Rangkuman · ${per}</h2><p class="mut">Pilih seluruh tim atau satu orang.</p></div>${sel()}</div>
+  ${cmp}
+  <div class="sh" style="margin-top:28px"><div><h2>Detail per orang</h2><p class="mut">Pilih nama untuk melihat rincian dan daftar event-nya</p></div></div>
   <div class="pk" style="margin-bottom:18px"><button type="button" class="chip${RK?'':' on'}" data-s="">Seluruh tim</button>${D.st.filter(x=>!x.hid).map(x=>`<button type="button" class="chip${RK===x.id?' on':''}" data-s="${x.id}">${esc(x.n)}${x.off?' (resign)':''}</button>`).join('')}</div>
   <div class="card hero"><div><span class="mut">${per}</span><h2>${esc(who)}</h2></div><div class="hs">
     <div><span>Total skor</span><b>${f1(st.g)}</b><small>poin</small></div>

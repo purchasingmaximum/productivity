@@ -642,47 +642,113 @@ function xDraw(){
   else i.textContent=!XR.f||!XR.t?'Isi tanggal mulai dan tanggal akhir.':'Tanggal mulai harus sebelum atau sama dengan tanggal akhir.';
   $('xd').disabled=!ok;$('xd').innerHTML=ic('dl',16)+' Unduh Excel';
 }
-function lx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-function xSheet(aoa,w,hr){const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=w.map(c=>({wch:c}));if(hr!=null)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:hr,c:0},e:{r:aoa.length-1,c:w.length-1}})};return ws}
-function xBuild(){
+function lx(){return window.ExcelJS?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const XC={nv:'FF101C36',ac:'FF4361EE',lt:'FFEEF1FF',bd:'FFE3E7F2',zb:'FFF8F9FD',ok:'FF16A368',bad:'FFE5484D',mut:'FF7B86A0',tx:'FF0F1A33',wh:'FFFFFFFF'};
+const xf=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
+const XF={n:'#,##0',p:'0.0',r:'"Rp" #,##0',pc:'0%',d:'dd mmm yyyy'};
+const xd8=s=>s?new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))):null;
+const addD=(s,n)=>{const d=xd8(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const shr=n=>n>=1e9?f1(n/1e9)+' M':f1(n/1e6)+' jt';
+function xWs(wb,name,w,title,info){
+  const ws=wb.addWorksheet(name,{views:[{showGridLines:false}],properties:{tabColor:{argb:XC.ac}},pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  ws.columns=w.map(x=>({width:x}));
+  [[1,title,{size:16,bold:true,color:{argb:XC.wh}},XC.nv,36],[2,info,{size:10,color:{argb:XC.mut}},XC.lt,22]].forEach(([r,v,ft,bg,h])=>{ws.mergeCells(r,1,r,w.length);const c=ws.getCell(r,1);c.value=v;c.font=ft;c.fill=xf(bg);c.alignment={vertical:'middle',indent:1};ws.getRow(r).height=h});
+  ws.R=4;return ws;
+}
+function xSec(ws,t,n){for(let i=1;i<=n;i++)ws.getCell(ws.R,i).border={bottom:{style:'medium',color:{argb:XC.ac}}};const c=ws.getCell(ws.R,1);c.value=t;c.font={size:12,bold:true,color:{argb:XC.nv}};ws.getRow(ws.R).height=24;ws.R+=1}
+function xTable(ws,head,rows,fmt,o={}){
+  const r0=ws.R,n=head.length,hr=ws.getRow(r0),num=i=>fmt[i]&&fmt[i]!=='t';
+  head.forEach((h,i)=>{const c=hr.getCell(i+1);c.value=h;c.font={bold:true,size:10,color:{argb:XC.wh}};c.fill=xf(XC.ac);c.alignment={vertical:'middle',horizontal:num(i)?'right':'left',wrapText:true,indent:1}});hr.height=30;
+  rows.forEach((v,k)=>{const row=ws.getRow(r0+1+k),tot=o.total&&k===rows.length-1;row.height=20;
+    v.forEach((x,i)=>{const c=row.getCell(i+1);c.value=x;if(XF[fmt[i]]&&typeof x!=='string')c.numFmt=XF[fmt[i]];
+      c.font={size:10,bold:tot||i===0,color:{argb:XC.tx}};
+      c.alignment={vertical:'middle',horizontal:num(i)?'right':'left',indent:1,wrapText:!!(o.wrap&&o.wrap.includes(i))};
+      c.border={bottom:{style:'thin',color:{argb:XC.bd}},...(tot?{top:{style:'thin',color:{argb:XC.nv}}}:{})};
+      if(tot)c.fill=xf(XC.lt);else if(k%2)c.fill=xf(XC.zb)})});
+  const r1=r0+rows.length-(o.total?1:0);
+  if(!rows.length){ws.mergeCells(r0+1,1,r0+1,n);const c=ws.getCell(r0+1,1);c.value='Tidak ada data pada periode ini.';c.font={italic:true,size:10,color:{argb:XC.mut}};c.alignment={indent:1};ws.R=r0+3;return r0}
+  if(o.filter)ws.autoFilter={from:{row:r0,column:1},to:{row:r0+rows.length,column:n}};
+  (o.bar||[]).forEach(i=>{if(r1>r0)ws.addConditionalFormatting({ref:ws.getCell(r0+1,i+1).address+':'+ws.getCell(r1,i+1).address,rules:[{type:'dataBar',gradient:false,cfvo:[{type:'num',value:0},{type:'max'}],color:{argb:'FF9DB0FF'}}]})});
+  if(o.freeze)ws.views=[{state:'frozen',ySplit:r0,showGridLines:false}];
+  ws.R=r0+rows.length+2;return r0;
+}
+function xKpi(ws,L){for(let j=0;j<L.length;j+=4){const r=ws.R;
+  L.slice(j,j+4).forEach(([l,v,f,s],i)=>{const c1=i*2+1;
+    [[r,l,{size:9,bold:true,color:{argb:XC.mut}}],[r+1,v,{size:20,bold:true,color:{argb:XC.ac}}],[r+2,s||'',{size:9,color:{argb:XC.mut}}]].forEach(([rr,val,ft])=>{
+      ws.mergeCells(rr,c1,rr,c1+1);const c=ws.getCell(rr,c1);c.value=val;c.font=ft;c.fill=xf(XC.lt);c.alignment={vertical:'middle',indent:1};
+      c.alignment={vertical:'middle',horizontal:'left',indent:1};c.border={left:{style:'thick',color:{argb:XC.ac}},right:{style:'thick',color:{argb:XC.wh}}};if(rr===r+1&&XF[f]&&typeof val!=='string')c.numFmt=XF[f]})});
+  ws.getRow(r).height=20;ws.getRow(r+1).height=32;ws.getRow(r+2).height=18;ws.R=r+4}}
+async function xBuild(){
   const f=XR.f,t=XR.t,id=XR.s,who=id?nm(id):'Seluruh tim',per=tgl(f)+' – '+tgl(t);
-  const head=[['Rekap Produktivitas Tim – MAXIMUM'],['Periode',per],['Pegawai',who],['Dibuat',tgl(today())],[]];
-  const ppl=D.st.filter(x=>!x.hid&&(!id||x.id===id)).map(x=>({x,s:stat(x.id,f,t)})).filter(o=>!o.x.off||o.s.ev.length||o.x.id===id);
-  const H=['Nama','Status','Jumlah event','Pitching','Poin pitching','Menang','Poin bonus menang','Kalah','Winrate (%)','Confirmed','Poin menyiapkan event','Given','Poin given','Event selesai','Poin menyelesaikan event','Total skor'];
-  const line=(n,o,s)=>[n,o,s.ev.length,s.pt.length,r1(s.k),s.mn.length,r1(s.hw),s.kl.length,s.wr===null?'-':Math.round(s.wr),s.cf.length,r1(s.hc),s.gv.length,r1(s.hg),s.sl.length,r1(s.hs),r1(s.g)];
-  const sum=[...head,H,...ppl.sort((a,b)=>b.s.g-a.s.g).map(o=>line(o.x.n,o.x.off?'Resign':'Aktif',o.s))];
-  if(!id)sum.push(line('Seluruh tim','',stat('',f,t)));
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,xSheet(sum,[24,10,13,10,13,9,17,8,12,11,21,8,11,13,23,12],head.length),'Ringkasan');
-  // Daftar event
-  const ev=stat(id,f,t).ev;
-  const EH=['Nama event','Klien','Nilai (Rp)','Grade','Hasil','Yang pitching','PIC confirm','Tgl pitching','Tgl keputusan','Tgl selesai','Status event','Catatan'];
-  const evs=[...head,EH,...ev.map(p=>[p.n,p.c||'',p.o||0,grade(p.o),SL[p.st]||p.st,p.pic?nm(p.pic):'',p.cf?nm(p.cf):'',fid(p.dp),p.st==='pitching'?'':fid(p.dd),fid(p.ds),p.st==='kalah'||p.st==='pitching'?'-':p.ds?'Selesai':'Berjalan',p.note||''])];
-  const wse=xSheet(evs,[32,20,16,7,16,18,18,13,14,12,12,30],head.length);
-  for(let r=head.length+1;r<evs.length;r++){const c=wse[XLSX.utils.encode_cell({r,c:2})];if(c)c.z='#,##0'}
-  XLSX.utils.book_append_sheet(wb,wse,'Daftar Event');
-  // Rincian poin
-  const CL={Pitching:'Pitching',Menang:'Bonus pitching menang',Confirm:'Menyiapkan event',Given:'Event given',Selesai:'Menyelesaikan event'};
-  const rp_=[];ppl.forEach(o=>items(o.x.id,f,t).forEach(i=>rp_.push([o.x.n,CL[i.cat],i.p.n,grade(i.p.o),i.ex,r1(i.pt)])));
-  XLSX.utils.book_append_sheet(wb,xSheet([...head,['Pegawai','Kategori','Event','Grade','Keterangan','Poin'],...rp_],[22,22,32,7,34,8],head.length),'Rincian Poin');
-  // Skor per bulan
+  const days=Math.round((xd8(t)-xd8(f))/864e5)+1,pt=addD(f,-1),pf=addD(f,-days);
+  const info=`Periode ${per}   |   ${who}   |   Dibuat ${tgl(today())}`;
+  const ppl=D.st.filter(x=>!x.hid&&(!id||x.id===id)).map(x=>({x,s:stat(x.id,f,t)})).filter(o=>!o.x.off||o.s.ev.length||o.x.id===id).sort((a,b)=>b.s.g-a.s.g);
+  const T=stat(id,f,t),P0=stat(id,pf,pt),ev=T.ev,val=s=>s.ev.reduce((a,p)=>a+(p.o||0),0),nd=T.mn.length+T.kl.length,tg=ppl.reduce((a,o)=>a+o.s.g,0);
   const ms=[];let y=+f.slice(0,4),m=+f.slice(5,7);const ey=+t.slice(0,4),em=+t.slice(5,7);
   while(y<ey||(y===ey&&m<=em)){const a=y+'-'+pad(m)+'-01',b=y+'-'+pad(m)+'-'+lastDay(y,m);ms.push({l:MN[m-1].slice(0,3)+' '+y,a:a<f?f:a,b:b>t?t:b});if(++m>12){m=1;y++}}
-  if(ms.length>1){
-    const R=ms.map(z=>rows(z.a,z.b));
-    const bm=ppl.map(o=>{const i=D.st.indexOf(o.x),v=R.map(r=>r1(r[i].g));return[o.x.n,...v,r1(o.s.g)]});
-    if(!id)bm.push(['Seluruh tim',...R.map(r=>r1(r.reduce((s,x)=>s+x.g,0))),r1(stat('',f,t).g)]);
-    XLSX.utils.book_append_sheet(wb,xSheet([...head,['Nama',...ms.map(z=>z.l),'Total'],...bm],[24,...ms.map(()=>11),11]),'Skor per Bulan');
+  const MR=ms.map(z=>rows(z.a,z.b)),pv=(r,o)=>r[D.st.indexOf(o.x)].g,mt=MR.map(r=>ppl.reduce((a,o)=>a+pv(r,o),0));
+  const KP=[['Pitching',T.k],['Bonus pitching menang',T.hw],['Menyiapkan event',T.hc],['Event given',T.hg],['Menyelesaikan event',T.hs]];
+  const run=ev.filter(p=>(p.st==='menang'||p.st==='given')&&!p.ds),noPic=ev.filter(p=>(p.st==='menang'||p.st==='given')&&!p.cf);
+  const gc=[1,2,3,4,5].map(g=>ev.filter(p=>grade(p.o)===g));
+  // Catatan analisis otomatis
+  const I=[];
+  if(!ev.length)I.push('Belum ada aktivitas pada periode ini.');else{
+    if(!id&&ppl[0]&&tg>0)I.push(`${ppl[0].x.n} memimpin dengan ${f1(ppl[0].s.g)} poin, setara ${pc(ppl[0].s.g/tg*100)} dari total skor tim.`);
+    const bw=ppl.filter(o=>o.s.mn.length+o.s.kl.length>=2).sort((a,b)=>b.s.wr-a.s.wr)[0];
+    if(!id&&bw)I.push(`Winrate tertinggi dimiliki ${bw.x.n}: ${pc(bw.s.wr)} (${bw.s.mn.length} dari ${bw.s.mn.length+bw.s.kl.length} pitching yang diputuskan).`);
+    if(T.wr!==null)I.push(`Winrate ${id?who:'tim'} ${pc(T.wr)}, dari ${nd} pitching yang sudah diputuskan.`);
+    if(P0.g>0){const d=(T.g-P0.g)/P0.g*100;I.push(`Total skor ${d>=0?'naik':'turun'} ${pc(Math.abs(d))} dibanding periode sebelumnya (${f1(P0.g)} menjadi ${f1(T.g)} poin).`)}else I.push('Periode sebelumnya belum punya skor, jadi belum ada pembanding.');
+    const kb=[...KP].sort((a,b)=>b[1]-a[1])[0];if(T.g)I.push(`Sumber poin terbesar adalah ${kb[0].toLowerCase()}, yaitu ${pc(kb[1]/T.g*100)} dari total poin.`);
+    if(ms.length>1){const i=mt.indexOf(Math.max(...mt));I.push(`Bulan dengan skor tertinggi: ${ms[i].l} (${f1(mt[i])} poin).`)}
+    const gm=gc.reduce((b,l,i)=>l.length>gc[b].length?i:b,0),gu=gc.filter(l=>l.length===gc[gm].length).length===1;I.push((gu?`Event paling banyak ada di Grade ${gm+1} (${gc[gm].length} event). `:'')+`Rata-rata nilai per event ${rp(Math.round(val(T)/ev.length))}.`);
+    if(run.length)I.push(`${run.length} event masih berjalan dan belum ditandai selesai.`);
+    if(noPic.length)I.push(`${noPic.length} event belum punya PIC confirm, sehingga poinnya belum terhitung.`);
   }
-  const fn='Rekap_MAXIMUM_'+(id?nm(id).replace(/[^\w]+/g,'_')+'_':'')+f+'_sd_'+t+'.xlsx';
-  XLSX.writeFile(wb,fn);
+  const wb=new ExcelJS.Workbook();wb.creator='MAXIMUM';wb.created=new Date();
+  // Sheet Analisis
+  const A=xWs(wb,'Analisis',[26,22,19,19,14,14,14,14],'Analisis Rekap Produktivitas Tim',info);
+  xKpi(A,[['Total event',ev.length,'n','Pitching dan given'],['Pitching masuk',T.pt.length,'n',f1(T.k)+' poin pitching'],['Pitching menang',T.mn.length,'n',T.kl.length+' kalah'],['Winrate',T.wr===null?'-':T.wr/100,'pc',T.mn.length+' dari '+nd+' diputuskan'],
+    ['Event given',T.gv.length,'n',f1(T.hg)+' poin'],['Event selesai',T.sl.length,'n',run.length+' masih berjalan'],['Total nilai event','Rp '+shr(val(T)),'t',rp(val(T))],['Total skor',r1(T.g),'p',id?'poin':'Rata-rata '+f1(ppl.length?tg/ppl.length:0)+' poin per orang']]);
+  xSec(A,'Catatan analisis',8);
+  I.forEach(s=>{A.mergeCells(A.R,1,A.R,8);const c=A.getCell(A.R,1);c.value='•   '+s;c.font={size:10,color:{argb:XC.tx}};c.alignment={wrapText:true,vertical:'middle',indent:1};A.getRow(A.R).height=s.length>120?32:20;A.R++});A.R++;
+  xSec(A,`Dibandingkan periode sebelumnya (${tgl(pf)} – ${tgl(pt)})`,8);
+  const CM=[['Total event',s=>s.ev.length,'n'],['Pitching',s=>s.pt.length,'n'],['Menang',s=>s.mn.length,'n'],['Winrate',s=>s.wr===null?0:s.wr/100,'pc'],['Event given',s=>s.gv.length,'n'],['Event selesai',s=>s.sl.length,'n'],['Total nilai event',val,'r'],['Total skor',s=>r1(s.g),'p']];
+  let r0=xTable(A,['Metrik','Periode ini','Periode sebelumnya','Selisih','Perubahan'],CM.map(c=>{const a=c[1](T),b=c[1](P0);return[c[0],a,b,r1(a-b),b?(a-b)/b:a?'baru':'-']}),['t','n','n','n','pc']);
+  CM.forEach((c,k)=>{const row=A.getRow(r0+1+k),d=row.getCell(4).value;[2,3,4].forEach(i=>row.getCell(i).numFmt=XF[c[2]]);row.getCell(4).numFmt='+'+XF[c[2]]+';-'+XF[c[2]]+';0';[4,5].forEach(i=>row.getCell(i).font={size:10,bold:true,color:{argb:d>0?XC.ok:d<0?XC.bad:XC.mut}})});
+  if(!id){xSec(A,'Peringkat pegawai',8);xTable(A,['Peringkat','Nama','Total skor','Kontribusi','Pitching','Menang','Winrate','Event selesai'],ppl.map((o,i)=>[i+1,o.x.n+(o.x.off?' (resign)':''),r1(o.s.g),tg?o.s.g/tg:0,o.s.pt.length,o.s.mn.length,o.s.wr===null?'-':o.s.wr/100,o.s.sl.length]),['n','t','p','pc','n','n','pc','n'],{bar:[2]})}
+  xSec(A,'Komposisi poin',8);xTable(A,['Kategori','Poin','Porsi'],[...KP.map(k=>[k[0],r1(k[1]),T.g?k[1]/T.g:0]),['Total',r1(T.g),T.g?1:0]],['t','p','pc'],{total:1,bar:[1]});
+  const G=[0,D.s.g1,D.s.g2,D.s.g3,D.s.g4];
+  xSec(A,'Sebaran grade event',8);xTable(A,['Grade','Rentang nilai','Jumlah event','Total nilai','Porsi event'],gc.map((l,i)=>['Grade '+(i+1),i===0?'s/d Rp '+shr(G[1]):i===4?'di atas Rp '+shr(G[4]):'Rp '+shr(G[i])+' – '+shr(G[i+1]),l.length,l.reduce((a,p)=>a+(p.o||0),0),ev.length?l.length/ev.length:0]),['t','t','n','r','pc'],{bar:[2]});
+  if(ms.length>1){xSec(A,'Tren skor per bulan',8);xTable(A,['Bulan','Total skor','Porsi'],ms.map((z,i)=>[z.l,r1(mt[i]),tg?mt[i]/tg:0]),['t','p','pc'],{bar:[1]})}
+  // Sheet Ringkasan
+  const line=(n,o,s)=>[n,o,s.ev.length,s.pt.length,r1(s.k),s.mn.length,r1(s.hw),s.kl.length,s.wr===null?'-':s.wr/100,s.cf.length,r1(s.hc),s.gv.length,r1(s.hg),s.sl.length,r1(s.hs),r1(s.g)];
+  const S=xWs(wb,'Ringkasan',[24,10,11,11,12,10,13,9,11,11,14,9,11,12,14,13],'Ringkasan per Pegawai',info);
+  xTable(S,['Nama','Status','Jumlah event','Pitching','Poin pitching','Menang','Poin bonus menang','Kalah','Winrate','Confirmed','Poin menyiapkan event','Given','Poin given','Event selesai','Poin menyelesaikan event','Total skor'],
+    [...ppl.map(o=>line(o.x.n,o.x.off?'Resign':'Aktif',o.s)),...(id?[]:[line('Seluruh tim','',T)])],['t','t','n','n','p','n','p','n','pc','n','p','n','p','n','p','p'],{total:!id,bar:[15],freeze:1});
+  // Sheet Daftar Event
+  const E=xWs(wb,'Daftar Event',[30,18,18,8,14,16,16,13,14,13,12,30],'Daftar Event',info);
+  xTable(E,['Nama event','Klien','Nilai','Grade','Hasil','Yang pitching','PIC confirm','Tgl pitching','Tgl keputusan','Tgl selesai','Status event','Catatan'],
+    ev.map(p=>[p.n,p.c||'',p.o||0,grade(p.o),SL[p.st]||p.st,p.pic?nm(p.pic):'',p.cf?nm(p.cf):'',xd8(p.dp),p.st==='pitching'?'':xd8(p.dd),xd8(p.ds)||'',p.st==='kalah'||p.st==='pitching'?'-':p.ds?'Selesai':'Berjalan',p.note||'']),
+    ['t','t','r','n','t','t','t','d','d','d','t','t'],{filter:1,freeze:1,wrap:[0,11]});
+  // Sheet Rincian Poin
+  const rp_=[];ppl.forEach(o=>items(o.x.id,f,t).forEach(i=>rp_.push([o.x.n,{Pitching:'Pitching',Menang:'Bonus pitching menang',Confirm:'Menyiapkan event',Given:'Event given',Selesai:'Menyelesaikan event'}[i.cat],i.p.n,grade(i.p.o),i.ex,r1(i.pt)])));
+  const RP=xWs(wb,'Rincian Poin',[22,22,30,8,34,10],'Rincian Asal Poin',info);
+  xTable(RP,['Pegawai','Kategori','Event','Grade','Keterangan','Poin'],rp_,['t','t','t','n','t','p'],{filter:1,freeze:1});
+  // Sheet Skor per Bulan
+  if(ms.length>1){const B=xWs(wb,'Skor per Bulan',[24,...ms.map(()=>11),12],'Skor per Bulan',info);
+    xTable(B,['Nama',...ms.map(z=>z.l),'Total'],[...ppl.map(o=>[o.x.n,...MR.map(r=>r1(pv(r,o))),r1(o.s.g)]),...(id?[]:[['Seluruh tim',...mt.map(r1),r1(tg)]])],['t',...ms.map(()=>'p'),'p'],{total:!id,bar:[ms.length+1],freeze:1})}
+  wb.eachSheet(ws=>ws.eachRow({includeEmpty:true},r=>r.eachCell({includeEmpty:true},c=>{c.font={name:'Calibri',...(c.font||{size:10})}})));
+  const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download='Rekap_MAXIMUM_'+(id?nm(id).replace(/[^\w]+/g,'_')+'_':'')+f+'_sd_'+t+'.xlsx';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
 }
 $('xf').onchange=e=>{XR.f=e.target.value;xDraw()};$('xt').onchange=e=>{XR.t=e.target.value;xDraw()};
 $('xs').onchange=e=>{XR.s=e.target.value;xDraw()};$('xc').onclick=xClose;
 $('xm').onclick=e=>{if(e.target===$('xm'))xClose()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('xm').hidden)xClose()});
 $('xd').onclick=async()=>{const b=$('xd');b.disabled=true;b.textContent='Menyiapkan file…';
-  try{await lx();xBuild();xClose()}catch(err){console.error(err);$('xi').className='xinfo err';$('xi').textContent='File gagal dibuat. Periksa koneksi internet lalu coba lagi.'}
+  try{await lx();await xBuild();xClose()}catch(err){console.error(err);$('xi').className='xinfo err';$('xi').textContent='File gagal dibuat. Periksa koneksi internet lalu coba lagi.'}
   finally{b.disabled=false;b.innerHTML=ic('dl',16)+' Unduh Excel'}};
 window.getData=()=>D;
 window.setData=x=>{D={s:Object.assign({},def.s,x.s||{}),st:x.st&&x.st.length?x.st:D.st,p:x.p||[]};norm(D);try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(!E&&!NF&&!EV)go()};

@@ -643,7 +643,7 @@ function xDraw(){
   $('xd').disabled=!ok;$('xd').innerHTML=ic('dl',16)+' Unduh Excel';
 }
 function lx(){return window.ExcelJS?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-const XC={nv:'FF14213D',ac:'FF14213D',lt:'FFF3F4F6',bd:'FFD6D9DF',zb:'FFF8F8F9',ok:'FF1E5B3F',bad:'FF8B1E1E',mut:'FF6B7080',tx:'FF111111',wh:'FFFFFFFF',bk:'FF111111'};
+const XC={nv:'FF14213D',ac:'FF14213D',lt:'FFF3F4F6',bd:'FFD6D9DF',zb:'FFF5F7FB',cv:'FFEEF1F6',cd:'FFFFFFFF',a1:'FF2F6FDE',a2:'FF0E7C86',a3:'FFD98E04',a4:'FF7A4EC2',sub:'FFB9C2D6',ok:'FF1E5B3F',bad:'FF8B1E1E',mut:'FF6B7080',tx:'FF111111',wh:'FFFFFFFF',bk:'FF111111'};
 const xf=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
 const XF={n:'#,##0',p:'0.0',r:'"Rp" #,##0',pc:'0%',d:'dd mmm yyyy'};
 const xd8=s=>s?new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))):null;
@@ -651,59 +651,129 @@ const addD=(s,n)=>{const d=xd8(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOS
 const shr=n=>n>=1e9?f1(n/1e9)+' M':f1(n/1e6)+' jt';
 const SER='Cambria';
 function xWs(wb,name,w,title,info){
-  const ws=wb.addWorksheet(name,{views:[{showGridLines:false}],properties:{tabColor:{argb:XC.nv}},
+  const ws=wb.addWorksheet(name,{views:[{showGridLines:false}],properties:{tabColor:{argb:XC.a2}},
     pageSetup:{paperSize:9,orientation:w.length>8?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.6,right:.6,top:.7,bottom:.8,header:.3,footer:.35}},
-    headerFooter:{oddFooter:'&L&"Calibri"&8&K6B7080MAXIMUM · Rekap Produktivitas Tim&R&"Calibri"&8&K6B7080Halaman &P dari &N'}});
+    headerFooter:{oddFooter:'&L&\"Calibri\"&8&K6B7080MAXIMUM · Rekap Produktivitas Tim&R&\"Calibri\"&8&K6B7080Halaman &P dari &N'}});
   ws.columns=w.map(x=>({width:x}));const n=w.length;
   ws.mergeCells(1,1,1,n);ws.mergeCells(2,1,2,n);
-  const a=ws.getCell(1,1);a.value=title;a.font={name:SER,size:20,bold:true,color:{argb:XC.nv}};a.alignment={vertical:'bottom'};ws.getRow(1).height=38;
-  const b=ws.getCell(2,1);b.value=info;b.font={size:10,italic:true,color:{argb:XC.mut}};b.alignment={vertical:'top'};ws.getRow(2).height=22;
-  for(let i=1;i<=n;i++)ws.getCell(2,i).border={bottom:{style:'double',color:{argb:XC.nv}}};
-  ws.getRow(3).height=10;ws.R=4;return ws;
+  for(let r=1;r<=3;r++)for(let i=1;i<=n;i++)ws.getCell(r,i).fill=xf(r===3?XC.a2:XC.nv);
+  const a=ws.getCell(1,1);a.value=title;a.font={name:'Calibri',size:22,bold:true,color:{argb:XC.wh}};a.alignment={vertical:'middle',horizontal:'left',indent:1};ws.getRow(1).height=44;
+  const b=ws.getCell(2,1);b.value=info;b.font={size:10,color:{argb:XC.sub}};b.alignment={vertical:'top',horizontal:'left',indent:1};ws.getRow(2).height=24;
+  ws.getRow(3).height=4;ws.getRow(4).height=12;ws.R=5;return ws;
 }
-function xSec(ws,t,n){ws.getRow(ws.R).height=10;ws.R++;for(let i=1;i<=n;i++)ws.getCell(ws.R,i).border={bottom:{style:'thin',color:{argb:XC.bk}}};const c=ws.getCell(ws.R,1);c.value=t;c.font={name:SER,size:13,bold:true,color:{argb:XC.nv}};c.alignment={vertical:'bottom'};ws.getRow(ws.R).height=24;ws.R+=2}
+function xSec(ws,t,n){ws.getRow(ws.R).height=10;ws.R++;ws.mergeCells(ws.R,1,ws.R,n);
+  for(let i=1;i<=n;i++)ws.getCell(ws.R,i).border=i===1?{left:{style:'thick',color:{argb:XC.a2}}}:{};
+  const c=ws.getCell(ws.R,1);c.value=t.toUpperCase();c.font={size:11,bold:true,color:{argb:XC.nv}};c.alignment={vertical:'middle',horizontal:'left',indent:1};
+  ws.getRow(ws.R).height=24;ws.getRow(ws.R+1).height=6;ws.R+=2}
 function xTable(ws,head,rows,fmt,o={}){
-  const r0=ws.R,n=head.length,hr=ws.getRow(r0),num=i=>fmt[i]&&fmt[i]!=='t';
-  head.forEach((h,i)=>{const c=hr.getCell(i+1);c.value=h;c.font={bold:true,size:10,color:{argb:XC.wh}};c.fill=xf(XC.nv);c.border={bottom:{style:'thin',color:{argb:XC.bk}}};c.alignment={vertical:'middle',horizontal:num(i)?'right':'left',wrapText:true,indent:1}});hr.height=30;
-  rows.forEach((v,k)=>{const row=ws.getRow(r0+1+k),tot=o.total&&k===rows.length-1;row.height=20;
+  const r0=ws.R,n=head.length,N=ws.columns.length,hr=ws.getRow(r0),num=i=>fmt[i]&&fmt[i]!=='t',gb=o.gb;
+  head.forEach((h,i)=>{const c=hr.getCell(i+1);c.value=h;c.font={bold:true,size:10,color:{argb:XC.wh}};c.fill=xf(XC.nv);c.border={bottom:{style:'medium',color:{argb:XC.a2}}};c.alignment={vertical:'middle',horizontal:num(i)?'right':'left',wrapText:true,indent:1}});hr.height=head.some(h=>String(h).length>20)?44:30;
+  rows.forEach((v,k)=>{const row=ws.getRow(r0+1+k),tot=o.total&&k===rows.length-1;row.height=22;
     v.forEach((x,i)=>{const c=row.getCell(i+1);c.value=x;if(XF[fmt[i]]&&typeof x!=='string')c.numFmt=XF[fmt[i]];
       c.font={size:10,bold:tot||i===0,color:{argb:XC.tx}};
       c.alignment={vertical:'middle',horizontal:num(i)?'right':'left',indent:1,wrapText:!!(o.wrap&&o.wrap.includes(i))};
-      c.border=tot?{top:{style:'thin',color:{argb:XC.bk}},bottom:{style:'double',color:{argb:XC.bk}}}:{bottom:{style:'hair',color:{argb:XC.bd}}};
-      if(!tot&&k%2)c.fill=xf(XC.zb)})});
-  const r1=r0+rows.length-(o.total?1:0);
-  if(!rows.length){ws.mergeCells(r0+1,1,r0+1,n);const c=ws.getCell(r0+1,1);c.value='Tidak ada data pada periode ini.';c.font={italic:true,size:10,color:{argb:XC.mut}};c.alignment={indent:1};ws.R=r0+3;return r0}
+      c.border=tot?{top:{style:'thin',color:{argb:XC.bk}},bottom:{style:'medium',color:{argb:XC.nv}}}:{bottom:{style:'hair',color:{argb:XC.bd}}};
+      c.fill=xf(tot?'FFE6EAF3':k%2?XC.zb:XC.cd);
+      if(gb&&gb.c===i){c.font={size:9,color:{argb:gb.k}};c.alignment={vertical:'middle',horizontal:'left',indent:1}}})});
+  const rl=r0+rows.length-(o.total?1:0);
+  if(!rows.length){ws.mergeCells(r0+1,1,r0+1,n);const c=ws.getCell(r0+1,1);c.value='Tidak ada data pada periode ini.';c.font={italic:true,size:10,color:{argb:XC.mut}};c.alignment={indent:1};c.fill=xf(XC.cd);ws.R=r0+3;return r0}
+  if(o.span&&n<N){for(let r=r0;r<=r0+rows.length;r++){const m=ws.getCell(r,n);for(let cc=n+1;cc<=N;cc++)ws.getCell(r,cc).style=JSON.parse(JSON.stringify(m.style));ws.mergeCells(r,n,r,N)}}
   if(o.filter)ws.autoFilter={from:{row:r0,column:1},to:{row:r0+rows.length,column:n}};
-  (o.bar||[]).forEach(i=>{if(r1>r0)ws.addConditionalFormatting({ref:ws.getCell(r0+1,i+1).address+':'+ws.getCell(r1,i+1).address,rules:[{type:'dataBar',gradient:false,cfvo:[{type:'num',value:0},{type:'max'}],color:{argb:'FFC3C9D6'}}]})});
+  (o.bar||[]).forEach(i=>{if(rl>r0)ws.addConditionalFormatting({ref:ws.getCell(r0+1,i+1).address+':'+ws.getCell(rl,i+1).address,rules:[{type:'dataBar',gradient:false,cfvo:[{type:'num',value:0},{type:'max'}],color:{argb:o.bc||'FF8FB3F0'}}]})});
   if(o.freeze)ws.views=[{state:'frozen',ySplit:r0,showGridLines:false}];
   ws.R=r0+rows.length+2;return r0;
 }
-function xKpi(ws,L){for(let j=0;j<L.length;j+=4){const r=ws.R;
-  L.slice(j,j+4).forEach(([l,v,f,s],i)=>{const c1=i*2+1;
-    [[r,l,{size:9,bold:true,color:{argb:XC.mut}}],[r+1,v,{name:SER,size:22,bold:true,color:{argb:XC.nv}}],[r+2,s||'',{size:9,italic:true,color:{argb:XC.mut}}]].forEach(([rr,val,ft])=>{
-      ws.mergeCells(rr,c1,rr,c1+1);const c=ws.getCell(rr,c1);c.value=val;c.font=ft;c.alignment={vertical:'middle',indent:1};
-      c.alignment={vertical:'middle',horizontal:'left',indent:1};c.border=rr===r?{top:{style:'medium',color:{argb:XC.nv}}}:rr===r+2?{bottom:{style:'hair',color:{argb:XC.bd}}}:{};if(rr===r+1&&XF[f]&&typeof val!=='string')c.numFmt=XF[f]})});
-  ws.getRow(r).height=20;ws.getRow(r+1).height=32;ws.getRow(r+2).height=18;ws.R=r+4}}
+const xBlk=(v,w)=>'█'.repeat(Math.max(0,Math.min(w,Math.round((v||0)*w))));
+function xKpi(ws,L){const AC=[XC.a1,XC.a2,XC.a3,XC.a4],gap={style:'thick',color:{argb:XC.cv}};
+  for(let j=0;j<L.length;j+=4){const r=ws.R;
+  L.slice(j,j+4).forEach(([l,v,f,s],i)=>{const c1=i*2+1,ac=AC[i%4];
+    [[r,String(l).toUpperCase(),{size:9,bold:true,color:{argb:XC.mut}}],[r+1,v,{name:'Calibri',size:26,bold:true,color:{argb:XC.nv}}],[r+2,s||'',{size:9,color:{argb:XC.mut}}]].forEach(([rr,val,ft])=>{
+      ws.mergeCells(rr,c1,rr,c1+1);
+      for(let cc=c1;cc<=c1+1;cc++){const c=ws.getCell(rr,cc),bd={};
+        c.fill=xf(XC.cd);if(rr===r)bd.top={style:'thick',color:{argb:ac}};if(rr===r+2)bd.bottom={style:'thin',color:{argb:XC.bd}};
+        if(cc===c1)bd.left=gap;if(cc===c1+1)bd.right=gap;c.border=bd}
+      const c=ws.getCell(rr,c1);c.value=val;c.font=ft;c.alignment={vertical:'middle',horizontal:'left',indent:1};
+      if(rr===r+1&&XF[f]&&typeof val!=='string')c.numFmt=XF[f]})});
+  ws.getRow(r).height=22;ws.getRow(r+1).height=40;ws.getRow(r+2).height=20;ws.getRow(r+3).height=10;ws.R=r+4}}
+const CP=['#2F6FDE','#0E7C86','#D98E04','#7A4EC2','#C2410C','#64748B'],FNT='Calibri,"Segoe UI",Arial,sans-serif';
+const nf=n=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:1}).format(n);
+function cNew(w,h,title,sub,ac){const k=2,c=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.scale(k,k);
+  g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#D6D9DF';g.lineWidth=1;g.strokeRect(.5,.5,w-1,h-1);
+  g.fillStyle=ac||CP[1];g.fillRect(0,0,w,4);g.textBaseline='alphabetic';g.textAlign='left';
+  g.fillStyle='#14213D';g.font='bold 15px '+FNT;g.fillText(title,16,28);
+  if(sub){g.fillStyle='#6B7080';g.font='11px '+FNT;g.fillText(sub,16,45)}
+  return{c,g,w,h}}
+const cClip=(g,t,mw)=>{t=String(t);if(g.measureText(t).width<=mw)return t;while(t.length>1&&g.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'};
+function cEmpty(o){const{g,w,h}=o;g.fillStyle='#6B7080';g.font='italic 12px '+FNT;g.textAlign='center';g.fillText('Belum ada data pada periode ini',w/2,h/2+24);g.textAlign='left';return o}
+function cTicks(mx,int){const raw=mx/4,p=Math.pow(10,Math.floor(Math.log10(raw)));let m=[1,2,2.5,5,10].find(z=>z*p>=raw)*p;if(int)m=Math.max(1,Math.ceil(m));return[Math.ceil(mx/m-1e-9)*m,m]}
+function cLeg(o,ser,x,y){const{g,w}=o;g.font='11px '+FNT;g.textAlign='left';let cx=x;ser.forEach((s,j)=>{const tw=g.measureText(s.n).width+26;if(cx+tw>w-12){cx=x;y+=15}g.fillStyle=s.k||CP[j%6];g.fillRect(cx,y-9,10,10);g.fillStyle='#444';g.fillText(s.n,cx+15,y);cx+=tw})}
+function cDonut(title,sub,data,ctr,ac){const o=cNew(530,290,title,sub,ac),{g}=o,tot=data.reduce((a,d)=>a+d.v,0);
+  if(!tot)return cEmpty(o);
+  const cx=130,cy=170,R=85,r=52;let a0=-Math.PI/2;
+  data.forEach((d,i)=>{if(!d.v)return;const a1=a0+d.v/tot*2*Math.PI;g.beginPath();g.arc(cx,cy,R,a0,a1);g.arc(cx,cy,r,a1,a0,true);g.closePath();g.fillStyle=d.k||CP[i%6];g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();a0=a1});
+  g.textAlign='center';g.fillStyle='#14213D';g.font='bold 22px '+FNT;g.fillText(ctr[0],cx,cy+6);g.fillStyle='#6B7080';g.font='11px '+FNT;g.fillText(ctr[1],cx,cy+23);g.textAlign='left';
+  data.slice(0,7).forEach((d,i)=>{const y=96+i*30;g.fillStyle=d.k||CP[i%6];g.fillRect(260,y-10,12,12);g.fillStyle='#111';g.font='12px '+FNT;g.fillText(cClip(g,d.l,140),280,y);g.fillStyle='#6B7080';g.textAlign='right';g.fillText(nf(d.v)+'  ('+Math.round(d.v/tot*100)+'%)',514,y);g.textAlign='left'});
+  return o}
+function cCol(title,sub,labels,ser,opt={}){const o=cNew(530,290,title,sub,opt.ac),{g,w,h}=o,n=labels.length;
+  const tots=labels.map((_,i)=>opt.stack?ser.reduce((a,s)=>a+(s.v[i]||0),0):Math.max(...ser.map(s=>s.v[i]||0))),mx=Math.max(0,...tots);
+  if(!mx)return cEmpty(o);
+  const [top,st]=cTicks(mx,opt.int),L=46,R=16,T=ser.length>1?96:64,B=32,pw=w-L-R,ph=h-T-B,bw=pw/n;
+  g.font='10px '+FNT;g.strokeStyle='#E3E6EC';g.fillStyle='#6B7080';g.lineWidth=1;g.textAlign='right';
+  for(let v=0;v<=top+1e-9;v+=st){const y=T+ph-v/top*ph;g.beginPath();g.moveTo(L,y);g.lineTo(w-R,y);g.stroke();g.fillText(nf(v),L-6,y+3)}
+  g.textAlign='center';
+  labels.forEach((lb,i)=>{const x0=L+i*bw,gw=Math.min(bw*.62,64*Math.max(1,opt.stack?1:ser.length)),gx=x0+(bw-gw)/2;
+    if(opt.stack){let acc=0;ser.forEach((s,j)=>{const v=s.v[i]||0;if(!v)return;const y1=T+ph-acc/top*ph,y2=T+ph-(acc+v)/top*ph;g.fillStyle=s.k||CP[j%6];g.fillRect(gx,y2,gw,y1-y2);acc+=v});
+      if(tots[i]){g.fillStyle='#14213D';g.font='bold 10px '+FNT;g.fillText(nf(tots[i]),x0+bw/2,T+ph-tots[i]/top*ph-4)}}
+    else{const sw=gw/ser.length;ser.forEach((s,j)=>{const v=s.v[i]||0,hh=v/top*ph;g.fillStyle=s.k||CP[j%6];g.fillRect(gx+j*sw,T+ph-hh,sw-2,hh);g.fillStyle='#14213D';g.font='bold 10px '+FNT;g.fillText(nf(v),gx+j*sw+(sw-2)/2,T+ph-hh-4)})}
+    g.fillStyle='#6B7080';g.font='10px '+FNT;g.fillText(cClip(g,lb,bw-4),x0+bw/2,h-B+16)});
+  g.textAlign='left';if(ser.length>1)cLeg(o,ser,16,64);
+  return o}
+function cBar(title,sub,labels,ser,opt={}){const o=cNew(530,290,title,sub,opt.ac),{g,w,h}=o,n=labels.length;
+  const tots=labels.map((_,i)=>opt.stack?ser.reduce((a,s)=>a+(s.v[i]||0),0):Math.max(...ser.map(s=>s.v[i]||0))),mx=Math.max(0,...tots);
+  if(!mx)return cEmpty(o);
+  const L=140,R=60,T=ser.length>1?92:62,B=14,pw=w-L-R,rh=(h-T-B)/n,bh=Math.min(26,rh*.62);
+  labels.forEach((lb,i)=>{const y=T+i*rh+(rh-bh)/2;g.fillStyle='#333';g.font='11px '+FNT;g.textAlign='right';g.fillText(cClip(g,lb,L-18),L-10,y+bh/2+4);g.textAlign='left';
+    let acc=0;ser.forEach((s,j)=>{const v=s.v[i]||0;if(!v)return;const x=L+acc/mx*pw,ww=v/mx*pw;g.fillStyle=opt.hi!==undefined&&ser.length===1?(i===opt.hi?CP[0]:'#C3C9D6'):(s.k||CP[j%6]);g.fillRect(x,y,ww,bh);if(opt.stack)acc+=v;else acc=0});
+    g.fillStyle='#14213D';g.font='bold 11px '+FNT;g.fillText(nf(tots[i]),L+(opt.stack?tots[i]:tots[i])/mx*pw+6,y+bh/2+4)});
+  g.strokeStyle='#C9CED8';g.beginPath();g.moveTo(L,T-2);g.lineTo(L,h-B);g.stroke();
+  if(ser.length>1)cLeg(o,ser,16,64);
+  return o}
+function cLine(title,sub,labels,ser){const o=cNew(530,290,title,sub),{g,w,h}=o,n=labels.length,mx=Math.max(0,...ser.flatMap(s=>s.v));
+  if(!mx)return cEmpty(o);
+  const [top,st]=cTicks(mx),L=46,R=22,T=ser.length>1?96:64,B=32,pw=w-L-R,ph=h-T-B,px=i=>L+(n>1?i/(n-1):.5)*pw,py=v=>T+ph-v/top*ph;
+  g.font='10px '+FNT;g.strokeStyle='#E3E6EC';g.fillStyle='#6B7080';g.lineWidth=1;g.textAlign='right';
+  for(let v=0;v<=top+1e-9;v+=st){g.beginPath();g.moveTo(L,py(v));g.lineTo(w-R,py(v));g.stroke();g.fillText(nf(v),L-6,py(v)+3)}
+  g.textAlign='center';labels.forEach((lb,i)=>g.fillText(cClip(g,lb,pw/n),px(i),h-B+16));
+  ser.forEach((s,j)=>{const k=s.k||CP[j%6];g.strokeStyle=k;g.lineWidth=2.2;g.beginPath();s.v.forEach((v,i)=>i?g.lineTo(px(i),py(v)):g.moveTo(px(i),py(v)));g.stroke();
+    g.fillStyle=k;s.v.forEach((v,i)=>{g.beginPath();g.arc(px(i),py(v),3.4,0,7);g.fill()})});
+  g.textAlign='left';if(ser.length>1)cLeg(o,ser,16,64);
+  return o}
+const xPx=w=>Math.round(w*7+5);
+function xAnc(ws,px,row){let a=0,i=0;for(;i<ws.columns.length;i++){const cw=xPx(ws.columns[i].width);if(px<a+cw)break;a+=cw}return{nativeCol:i,nativeColOff:Math.round((px-a)*9525),nativeRow:row,nativeRowOff:0}}
+function xCharts(wb,ws,L){const tot=ws.columns.reduce((a,c)=>a+xPx(c.width),0),per=Math.max(1,Math.min(3,Math.floor((tot-6)/546))),rr=Math.ceil(300/20);
+  L.forEach((o,i)=>{const id=wb.addImage({base64:o.c.toDataURL('image/png'),extension:'png'});
+    ws.addImage(id,{tl:xAnc(ws,6+(i%per)*546,ws.R-1+Math.floor(i/per)*rr),ext:{width:o.w,height:o.h},editAs:'oneCell'})});
+  const n=Math.ceil(L.length/per)*rr;for(let r=0;r<n;r++)ws.getRow(ws.R+r).height=15;ws.R+=n+1}
 async function xBuild(){
   const f=XR.f,t=XR.t,id=XR.s,who=id?nm(id):'Seluruh tim',per=tgl(f)+' – '+tgl(t);
-  const days=Math.round((xd8(t)-xd8(f))/864e5)+1,pt=addD(f,-1),pf=addD(f,-days);
-  const info=`Periode ${per}   |   ${who}   |   Dibuat ${tgl(today())}`;
+    const info=`Periode ${per}   |   ${who}   |   Dibuat ${tgl(today())}`;
   const ppl=D.st.filter(x=>!x.hid&&(!id||x.id===id)).map(x=>({x,s:stat(x.id,f,t)})).filter(o=>!o.x.off||o.s.ev.length||o.x.id===id).sort((a,b)=>b.s.g-a.s.g);
-  const T=stat(id,f,t),P0=stat(id,pf,pt),ev=T.ev,val=s=>s.ev.reduce((a,p)=>a+(p.o||0),0),nd=T.mn.length+T.kl.length,tg=ppl.reduce((a,o)=>a+o.s.g,0);
+  const T=stat(id,f,t),ev=T.ev,val=s=>s.ev.reduce((a,p)=>a+(p.o||0),0),nd=T.mn.length+T.kl.length,tg=ppl.reduce((a,o)=>a+o.s.g,0);
   const ms=[];let y=+f.slice(0,4),m=+f.slice(5,7);const ey=+t.slice(0,4),em=+t.slice(5,7);
   while(y<ey||(y===ey&&m<=em)){const a=y+'-'+pad(m)+'-01',b=y+'-'+pad(m)+'-'+lastDay(y,m);ms.push({l:MN[m-1].slice(0,3)+' '+y,a:a<f?f:a,b:b>t?t:b});if(++m>12){m=1;y++}}
   const MR=ms.map(z=>rows(z.a,z.b)),pv=(r,o)=>r[D.st.indexOf(o.x)].g,mt=MR.map(r=>ppl.reduce((a,o)=>a+pv(r,o),0));
   const KP=[['Pitching',T.k],['Bonus pitching menang',T.hw],['Menyiapkan event',T.hc],['Event given',T.hg],['Menyelesaikan event',T.hs]];
   const run=ev.filter(p=>(p.st==='menang'||p.st==='given')&&!p.ds),noPic=ev.filter(p=>(p.st==='menang'||p.st==='given')&&!p.cf);
   const gc=[1,2,3,4,5].map(g=>ev.filter(p=>grade(p.o)===g));
+  const tm=D.st.filter(x=>!x.hid).map(x=>({x,s:stat(x.id,f,t)})).filter(o=>!o.x.off||o.s.ev.length||o.x.id===id).map(o=>({x:o.x,g:o.s.g})).sort((a,b)=>b.g-a.g),rk=id?tm.findIndex(o=>o.x.id===id)+1:0,tmG=tm.reduce((a,o)=>a+o.g,0);
   // Catatan analisis otomatis
   const I=[];
   if(!ev.length)I.push('Belum ada aktivitas pada periode ini.');else{
     if(!id&&ppl[0]&&tg>0)I.push(`${ppl[0].x.n} memimpin dengan ${f1(ppl[0].s.g)} poin, setara ${pc(ppl[0].s.g/tg*100)} dari total skor tim.`);
     const bw=ppl.filter(o=>o.s.mn.length+o.s.kl.length>=2).sort((a,b)=>b.s.wr-a.s.wr)[0];
     if(!id&&bw)I.push(`Winrate tertinggi dimiliki ${bw.x.n}: ${pc(bw.s.wr)} (${bw.s.mn.length} dari ${bw.s.mn.length+bw.s.kl.length} pitching yang diputuskan).`);
+    if(id&&rk)I.push(`Peringkat ${rk} dari ${tm.length} pegawai pada periode ini, menyumbang ${pc(tmG?T.g/tmG*100:0)} dari total skor tim.`);
     if(T.wr!==null)I.push(`Winrate ${id?who:'tim'} ${pc(T.wr)}, dari ${nd} pitching yang sudah diputuskan.`);
-    if(P0.g>0){const d=(T.g-P0.g)/P0.g*100;I.push(`Total skor ${d>=0?'naik':'turun'} ${pc(Math.abs(d))} dibanding periode sebelumnya (${f1(P0.g)} menjadi ${f1(T.g)} poin).`)}else I.push('Periode sebelumnya belum punya skor, jadi belum ada pembanding.');
     const kb=[...KP].sort((a,b)=>b[1]-a[1])[0];if(T.g)I.push(`Sumber poin terbesar adalah ${kb[0].toLowerCase()}, yaitu ${pc(kb[1]/T.g*100)} dari total poin.`);
     if(ms.length>1){const i=mt.indexOf(Math.max(...mt));I.push(`Bulan dengan skor tertinggi: ${ms[i].l} (${f1(mt[i])} poin).`)}
     const gm=gc.reduce((b,l,i)=>l.length>gc[b].length?i:b,0),gu=gc.filter(l=>l.length===gc[gm].length).length===1;I.push((gu?`Event paling banyak ada di Grade ${gm+1} (${gc[gm].length} event). `:'')+`Rata-rata nilai per event ${rp(Math.round(val(T)/ev.length))}.`);
@@ -712,25 +782,45 @@ async function xBuild(){
   }
   const wb=new ExcelJS.Workbook();wb.creator='MAXIMUM';wb.created=new Date();
   // Sheet Analisis
-  const A=xWs(wb,'Analisis',[26,22,19,19,14,14,14,14],'Laporan Analisis Produktivitas Tim',info);
+  const A=xWs(wb,'Analisis',[24,19,19,19,19,19,19,19],id?'Dashboard Individu · '+who:'Dashboard Analisis Produktivitas Tim',info);
   xKpi(A,[['Total event',ev.length,'n','Pitching dan given'],['Pitching masuk',T.pt.length,'n',f1(T.k)+' poin pitching'],['Pitching menang',T.mn.length,'n',T.kl.length+' kalah'],['Winrate',T.wr===null?'-':T.wr/100,'pc',T.mn.length+' dari '+nd+' diputuskan'],
-    ['Event given',T.gv.length,'n',f1(T.hg)+' poin'],['Event selesai',T.sl.length,'n',run.length+' masih berjalan'],['Total nilai event','Rp '+shr(val(T)),'t',rp(val(T))],['Total skor',r1(T.g),'p',id?'poin':'Rata-rata '+f1(ppl.length?tg/ppl.length:0)+' poin per orang']]);
+    ['Event given',T.gv.length,'n',f1(T.hg)+' poin'],['Event selesai',T.sl.length,'n',run.length+' masih berjalan'],['Total nilai event','Rp '+shr(val(T)),'t',rp(val(T))],['Total skor',r1(T.g),'p',id?'poin · peringkat '+rk+' dari '+tm.length+' pegawai':'Rata-rata '+f1(ppl.length?tg/ppl.length:0)+' poin per orang']]);
   xSec(A,'Catatan analisis',8);
-  I.forEach(s=>{A.mergeCells(A.R,1,A.R,8);const c=A.getCell(A.R,1);c.value='—   '+s;c.font={size:10.5,color:{argb:XC.tx}};c.alignment={wrapText:true,vertical:'middle',indent:1};A.getRow(A.R).height=s.length>120?32:20;A.R++});A.R++;
-  xSec(A,`Dibandingkan periode sebelumnya (${tgl(pf)} – ${tgl(pt)})`,8);
-  const CM=[['Total event',s=>s.ev.length,'n'],['Pitching',s=>s.pt.length,'n'],['Menang',s=>s.mn.length,'n'],['Winrate',s=>s.wr===null?0:s.wr/100,'pc'],['Event given',s=>s.gv.length,'n'],['Event selesai',s=>s.sl.length,'n'],['Total nilai event',val,'r'],['Total skor',s=>r1(s.g),'p']];
-  let r0=xTable(A,['Metrik','Periode ini','Periode sebelumnya','Selisih','Perubahan'],CM.map(c=>{const a=c[1](T),b=c[1](P0);return[c[0],a,b,r1(a-b),b?(a-b)/b:a?'baru':'-']}),['t','n','n','n','pc']);
-  CM.forEach((c,k)=>{const row=A.getRow(r0+1+k),d=row.getCell(4).value;[2,3,4].forEach(i=>row.getCell(i).numFmt=XF[c[2]]);row.getCell(4).numFmt='+'+XF[c[2]]+';-'+XF[c[2]]+';0';row.getCell(5).numFmt='▲ 0%;▼ 0%;0%';[4,5].forEach(i=>row.getCell(i).font={size:10,bold:true,color:{argb:d>0?XC.ok:d<0?XC.bad:XC.mut}})});
-  if(!id){xSec(A,'Peringkat pegawai',8);xTable(A,['Peringkat','Nama','Total skor','Kontribusi','Pitching','Menang','Winrate','Event selesai'],ppl.map((o,i)=>[i+1,o.x.n+(o.x.off?' (resign)':''),r1(o.s.g),tg?o.s.g/tg:0,o.s.pt.length,o.s.mn.length,o.s.wr===null?'-':o.s.wr/100,o.s.sl.length]),['n','t','p','pc','n','n','pc','n'],{bar:[2]})}
-  xSec(A,'Komposisi poin',8);xTable(A,['Kategori','Poin','Porsi'],[...KP.map(k=>[k[0],r1(k[1]),T.g?k[1]/T.g:0]),['Total',r1(T.g),T.g?1:0]],['t','p','pc'],{total:1,bar:[1]});
+  I.forEach((s,k)=>{A.mergeCells(A.R,1,A.R,8);for(let i=1;i<=8;i++){const z=A.getCell(A.R,i);z.fill=xf(XC.cd);z.border=Object.assign({bottom:{style:'hair',color:{argb:XC.bd}}},i===1?{left:{style:'thick',color:{argb:[XC.a1,XC.a2,XC.a3,XC.a4][k%4]}}}:{})}
+    const c=A.getCell(A.R,1);c.value=s;c.font={size:10.5,color:{argb:XC.tx}};c.alignment={wrapText:true,vertical:'middle',horizontal:'left',indent:1};A.getRow(A.R).height=s.length>120?34:24;A.R++});A.R++;
+  // ===== Grafik =====
+  const KEYS=['k','hw','hc','hg','hs'],KC=['#2F6FDE','#0E7C86','#D98E04','#7A4EC2','#C2410C'],XCL=['Pitching','Bonus menang','Menyiapkan event','Event given','Menyelesaikan event'];
+  const catSer=a=>XCL.map((n,j)=>({n,k:KC[j],v:a[j]})),nmx=o=>o.x.n+(o.x.off?' (resign)':'');
+  const MC=KEYS.map(k=>MR.map(r=>r1(ppl.reduce((a,o)=>a+(r[D.st.indexOf(o.x)][k]||0),0))));
+  const STS=[['Menang','menang','#1E7A4F'],['Kalah','kalah','#B42318'],['Belum diputuskan','pitching','#D98E04'],['Given','given','#7A4EC2']];
+  const top6=[...ev].filter(p=>p.o).sort((a,b)=>b.o-a.o).slice(0,6);
+  const CH=[];
+  if(id)CH.push(cBar('Posisi dalam tim','Total skor tiap pegawai · '+per,tm.map(o=>o.x.n),[{n:'Skor',v:tm.map(o=>r1(o.g))}],{hi:tm.findIndex(o=>o.x.id===id)}));
+  else CH.push(cBar('Skor per pegawai','Poin menurut kategori · '+per,ppl.map(nmx),catSer(KEYS.map(k=>ppl.map(o=>r1(o.s[k])))),{stack:1}));
+  CH.push(cDonut('Komposisi poin','Total '+f1(T.g)+' poin · '+who,KP.map((k,i)=>({l:k[0],v:r1(k[1]),k:KC[i]})),[f1(T.g),'total poin']));
+  if(ms.length>1)CH.push(cCol('Tren skor per bulan','Poin menurut kategori',ms.map(z=>z.l),catSer(MC),{stack:1,ac:CP[3]}));
+  CH.push(cDonut('Status event','Jumlah event menurut status · '+who,STS.map(z=>({l:z[0],v:ev.filter(p=>p.st===z[1]).length,k:z[2]})),[String(ev.length),'event'],CP[2]));
+  CH.push(cCol('Sebaran grade event','Jumlah event per grade',gc.map((_,i)=>'Grade '+(i+1)),[{n:'Event',k:CP[2],v:gc.map(l=>l.length)}],{ac:CP[2],int:1}));
+  CH.push(cBar('Event bernilai terbesar','Nilai event dalam Rp juta',top6.map(p=>p.n),[{n:'Nilai',k:CP[1],v:top6.map(p=>Math.round(p.o/1e5)/10)}],{ac:CP[0]}));
+  xSec(A,'Grafik',8);xCharts(wb,A,CH);
+  xSec(A,'Data pendukung',8);
+  if(!id){xSec(A,'Peringkat pegawai',8);xTable(A,['Pegawai','Total skor','Kontribusi','Grafik kontribusi','Pitching','Menang','Winrate','Event selesai'],ppl.map((o,i)=>[(i+1)+'.  '+o.x.n+(o.x.off?' (resign)':''),r1(o.s.g),tg?o.s.g/tg:0,xBlk(tg?o.s.g/tg:0,14),o.s.pt.length,o.s.mn.length,o.s.wr===null?'-':o.s.wr/100,o.s.sl.length]),['t','p','pc','t','n','n','pc','n'],{gb:{c:3,k:XC.a1},bar:[1],bc:'FFB7CCF3'})}
+  xSec(A,'Komposisi poin',8);xTable(A,['Kategori','Poin','Porsi','Grafik porsi'],[...KP.map(k=>[k[0],r1(k[1]),T.g?k[1]/T.g:0,xBlk(T.g?k[1]/T.g:0,50)]),['Total',r1(T.g),T.g?1:0,'']],['t','p','pc','t'],{total:1,span:1,gb:{c:3,k:XC.a2}});
   const G=[0,D.s.g1,D.s.g2,D.s.g3,D.s.g4];
-  xSec(A,'Sebaran grade event',8);xTable(A,['Grade','Rentang nilai','Jumlah event','Total nilai','Porsi event'],gc.map((l,i)=>['Grade '+(i+1),i===0?'s/d Rp '+shr(G[1]):i===4?'di atas Rp '+shr(G[4]):'Rp '+shr(G[i])+' – '+shr(G[i+1]),l.length,l.reduce((a,p)=>a+(p.o||0),0),ev.length?l.length/ev.length:0]),['t','t','n','r','pc'],{bar:[2]});
-  if(ms.length>1){xSec(A,'Tren skor per bulan',8);xTable(A,['Bulan','Total skor','Porsi'],ms.map((z,i)=>[z.l,r1(mt[i]),tg?mt[i]/tg:0]),['t','p','pc'],{bar:[1]})}
+  xSec(A,'Sebaran grade event',8);xTable(A,['Grade','Rentang nilai','Jumlah event','Total nilai','Porsi event','Grafik porsi'],gc.map((l,i)=>['Grade '+(i+1),i===0?'s/d Rp '+shr(G[1]):i===4?'di atas Rp '+shr(G[4]):'Rp '+shr(G[i])+' – '+shr(G[i+1]),l.length,l.reduce((a,p)=>a+(p.o||0),0),ev.length?l.length/ev.length:0,xBlk(ev.length?l.length/ev.length:0,32)]),['t','t','n','r','pc','t'],{span:1,gb:{c:5,k:XC.a3}});
+  if(ms.length>1){xSec(A,'Tren skor per bulan',8);const mx=Math.max(...mt,0);xTable(A,['Bulan','Total skor','Porsi','Grafik skor'],ms.map((z,i)=>[z.l,r1(mt[i]),tg?mt[i]/tg:0,xBlk(mx?mt[i]/mx:0,50)]),['t','p','pc','t'],{span:1,gb:{c:3,k:XC.a4}})}
+  // kanvas dashboard: latar abu-abu muda di seluruh area sheet Analisis
+  for(let r=1;r<=A.R+1;r++)for(let c=1;c<=8;c++){const z=A.getCell(r,c);if(!z.fill||!z.fill.fgColor)z.fill=xf(XC.cv)}
   // Sheet Ringkasan
   const line=(n,o,s)=>[n,o,s.ev.length,s.pt.length,r1(s.k),s.mn.length,r1(s.hw),s.kl.length,s.wr===null?'-':s.wr/100,s.cf.length,r1(s.hc),s.gv.length,r1(s.hg),s.sl.length,r1(s.hs),r1(s.g)];
   const S=xWs(wb,'Ringkasan',[24,10,11,11,12,10,13,9,11,11,14,9,11,12,14,13],'Ringkasan per Pegawai',info);
   xTable(S,['Nama','Status','Jumlah event','Pitching','Poin pitching','Menang','Poin bonus menang','Kalah','Winrate','Confirmed','Poin menyiapkan event','Given','Poin given','Event selesai','Poin menyelesaikan event','Total skor'],
     [...ppl.map(o=>line(o.x.n,o.x.off?'Resign':'Aktif',o.s)),...(id?[]:[line('Seluruh tim','',T)])],['t','t','n','n','p','n','p','n','pc','n','p','n','p','n','p','p'],{total:!id,bar:[15],freeze:1});
+  xSec(S,'Grafik',16);
+  xCharts(wb,S,id?[cCol('Poin per kategori',who+' · '+per,XCL,[{n:'Poin',k:CP[1],v:KEYS.map(k=>r1(T[k]))}]),cCol('Hasil pitching',who+' · '+per,['Pitching','Menang','Kalah'],[{n:'Jumlah',k:CP[0],v:[T.pt.length,T.mn.length,T.kl.length]}],{ac:CP[0],int:1})]
+    :[cCol('Pitching, menang, dan kalah per pegawai',per,ppl.map(nmx),[{n:'Pitching',k:CP[0],v:ppl.map(o=>o.s.pt.length)},{n:'Menang',k:'#1E7A4F',v:ppl.map(o=>o.s.mn.length)},{n:'Kalah',k:'#B42318',v:ppl.map(o=>o.s.kl.length)}],{int:1}),
+      cCol('Winrate per pegawai (%)',per,ppl.map(nmx),[{n:'Winrate',k:CP[1],v:ppl.map(o=>o.s.wr===null?0:Math.round(o.s.wr))}],{ac:CP[1]}),
+      cBar('Skor per pegawai','Poin menurut kategori · '+per,ppl.map(nmx),catSer(KEYS.map(k=>ppl.map(o=>r1(o.s[k])))),{stack:1,ac:CP[3]})]);
   // Sheet Daftar Event
   const E=xWs(wb,'Daftar Event',[30,18,18,8,14,16,16,13,14,13,12,30],'Daftar Event',info);
   xTable(E,['Nama event','Klien','Nilai','Grade','Hasil','Yang pitching','PIC confirm','Tgl pitching','Tgl keputusan','Tgl selesai','Status event','Catatan'],
@@ -742,7 +832,11 @@ async function xBuild(){
   xTable(RP,['Pegawai','Kategori','Event','Grade','Keterangan','Poin'],rp_,['t','t','t','n','t','p'],{filter:1,freeze:1});
   // Sheet Skor per Bulan
   if(ms.length>1){const B=xWs(wb,'Skor per Bulan',[24,...ms.map(()=>11),12],'Skor per Bulan',info);
-    xTable(B,['Nama',...ms.map(z=>z.l),'Total'],[...ppl.map(o=>[o.x.n,...MR.map(r=>r1(pv(r,o))),r1(o.s.g)]),...(id?[]:[['Seluruh tim',...mt.map(r1),r1(tg)]])],['t',...ms.map(()=>'p'),'p'],{total:!id,bar:[ms.length+1],freeze:1})}
+    xTable(B,['Nama',...ms.map(z=>z.l),'Total'],[...ppl.map(o=>[o.x.n,...MR.map(r=>r1(pv(r,o))),r1(o.s.g)]),...(id?[]:[['Seluruh tim',...mt.map(r1),r1(tg)]])],['t',...ms.map(()=>'p'),'p'],{total:!id,bar:[ms.length+1],freeze:1});
+    xSec(B,'Grafik',ms.length+2);
+    xCharts(wb,B,id?[cCol('Skor per bulan',who+' · poin menurut kategori',ms.map(z=>z.l),catSer(MC),{stack:1,ac:CP[3]})]
+      :[cLine('Skor per bulan per pegawai','Total poin tiap bulan',ms.map(z=>z.l),ppl.map((o,i)=>({n:nmx(o),k:CP[i%6],v:MR.map(r=>r1(pv(r,o)))}))),
+        cCol('Skor tim per bulan','Poin menurut kategori',ms.map(z=>z.l),catSer(MC),{stack:1,ac:CP[3]})])}
   wb.eachSheet(ws=>ws.eachRow({includeEmpty:true},r=>r.eachCell({includeEmpty:true},c=>{c.font={name:'Calibri',...(c.font||{size:10})}})));
   const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
